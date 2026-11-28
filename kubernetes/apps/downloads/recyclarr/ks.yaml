@@ -6,23 +6,16 @@ metadata:
   name: &app recyclarr
   namespace: &namespace downloads
 spec:
-  components:
-    - ../../../../components/kopiur
   dependsOn:
     - name: ix-csi
       namespace: storage
     - name: external-secrets
       namespace: security
-    - name: kopiur
-      namespace: storage
   interval: 30m
   path: ./kubernetes/apps/downloads/recyclarr/app
   postBuild:
     substitute:
       APP: *app
-      PVC_CLAIM: recyclarr-config
-      PVC_STORAGECLASS: ix-nfs
-
   prune: true
   sourceRef:
     kind: GitRepository
