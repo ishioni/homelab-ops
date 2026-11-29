@@ -29,7 +29,7 @@ spec:
           app:
             image:
               repository: ghcr.io/searxng/searxng
-              tag: 2026.11.28-b98615a25@sha256:d0edba384795ee51c3a11dec32561ae42efbff62c7a05713184931f5a161e71c
+              tag: 2026.11.29-8fb6347d1@sha256:46d79bd8e66f5084662827e03f732353a5ac80f5d9ee000158d64338efab3ad2
             env:
               TZ: ${CONFIG_TIMEZONE}
               SEARXNG_BASE_URL: https://${HOSTNAME}
