@@ -47,7 +47,7 @@ jobs:
           persist-credentials: false
 
       - name: Install Flate
-        uses: home-operations/flate/action@da0b09e42e36df3e4b1f5ac5c611df444a7690b4 # v0.8.1
+        uses: home-operations/flate/action@618e44b5785f81a16f64217f0323f0934d638580 # v0.8.2
 
       - name: Extract Images
         id: extract
