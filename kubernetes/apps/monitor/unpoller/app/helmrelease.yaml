@@ -29,7 +29,7 @@ spec:
           app:
             image:
               repository: ghcr.io/unpoller/unpoller
-              tag: v5.10.2
+              tag: v5.12.0
             env:
               TZ: ${CONFIG_TIMEZONE}
               UP_INFLUXDB_DISABLE: true
