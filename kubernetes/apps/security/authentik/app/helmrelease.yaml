@@ -10,7 +10,7 @@ spec:
     spec:
       url: oci://ghcr.io/goauthentik/helm-charts/authentik
       ref:
-        tag: 2026.8.7
+        tag: 2026.11.0
       interval: 1h
   interval: 30m
   values:
