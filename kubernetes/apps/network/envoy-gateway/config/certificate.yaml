@@ -9,6 +9,9 @@ spec:
     - "${PUBLIC_DOMAIN}"
     - "*.${PUBLIC_DOMAIN}"
     - "*.rcdn.${PUBLIC_DOMAIN}"
+  privateKey:
+    algorithm: RSA
+    size: 4096
   issuerRef:
     name: letsencrypt-production
     kind: ClusterIssuer
@@ -24,6 +27,9 @@ spec:
   dnsNames:
     - "${PRIVATE_DOMAIN}"
     - "*.${PRIVATE_DOMAIN}"
+  privateKey:
+    algorithm: RSA
+    size: 4096
   issuerRef:
     name: letsencrypt-production
     kind: ClusterIssuer
