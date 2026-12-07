@@ -10,7 +10,7 @@ spec:
     spec:
       url: oci://ghcr.io/mogenius/helm-charts/renovate-operator
       ref:
-        tag: 7.0.0
+        tag: 7.1.0
       interval: 1h
   interval: 30m
   valuesFrom:
