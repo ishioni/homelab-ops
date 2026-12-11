@@ -1,7 +1,7 @@
 ---
 services:
   otel-collector:
-    image: docker.io/otel/opentelemetry-collector-contrib:0.166.0@sha256:77d550d1d134354742aa102712b6f57f50a2e17dd90859d083add4f7e66d6919
+    image: docker.io/otel/opentelemetry-collector-contrib:0.167.0@sha256:ffa2acd9e578d171f1e75d3df79bf599e9224f6fc23ef5e76f4e7a81aa891c20
     container_name: otel-collector
     restart: unless-stopped
     networks:
