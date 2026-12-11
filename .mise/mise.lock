@@ -112,26 +112,26 @@ url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/82
 provenance = "github-attestations"
 
 [[tools."github:home-operations/kopiur"]]
-version = "0.11.4"
+version = "0.11.5"
 backend = "github:home-operations/kopiur"
-specifiers = ["0.11.4"]
+specifiers = ["0.11.5"]
 
 [tools."github:home-operations/kopiur"."platforms.linux-arm64"]
-checksum = "sha256:d7f765559ac208fc89d08173b454f408c3e3287f98fd790fe42020a633f2b295"
-url = "https://github.com/home-operations/kopiur/releases/download/0.11.4/kubectl-kopiur_0.11.4_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/home-operations/kopiur/releases/assets/838304599"
+checksum = "sha256:23af7bd55a2fd1a90c83355f09f18a91a1b6be234ab1787de8d3019a43f7391d"
+url = "https://github.com/home-operations/kopiur/releases/download/0.11.5/kubectl-kopiur_0.11.5_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/home-operations/kopiur/releases/assets/862874446"
 provenance = "github-attestations"
 
 [tools."github:home-operations/kopiur"."platforms.linux-x64"]
-checksum = "sha256:150e9393793176cbb92760eca194ff5d4ea6ea583d34b3062a1debdba8121af4"
-url = "https://github.com/home-operations/kopiur/releases/download/0.11.4/kubectl-kopiur_0.11.4_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/home-operations/kopiur/releases/assets/838304600"
+checksum = "sha256:88c2b23c6eb0b851fdc9bb02a7bae4f233b60f765e5050d8adc59229223b3a3d"
+url = "https://github.com/home-operations/kopiur/releases/download/0.11.5/kubectl-kopiur_0.11.5_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/home-operations/kopiur/releases/assets/862874445"
 provenance = "github-attestations"
 
 [tools."github:home-operations/kopiur"."platforms.macos-arm64"]
-checksum = "sha256:002e1040168d4fd9789fe197ad553dd9159deb732e77d58413be8a6db9bb9f46"
-url = "https://github.com/home-operations/kopiur/releases/download/0.11.4/kubectl-kopiur_0.11.4_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/home-operations/kopiur/releases/assets/838304597"
+checksum = "sha256:5c2e2ccaa751e2ad092424103741819c2c5d359f1dc6e72d3595b39976f097c5"
+url = "https://github.com/home-operations/kopiur/releases/download/0.11.5/kubectl-kopiur_0.11.5_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/home-operations/kopiur/releases/assets/862874448"
 provenance = "github-attestations"
 
 [[tools."github:mitsuhiko/minijinja"]]
