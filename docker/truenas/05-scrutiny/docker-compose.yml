@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/refs/heads/main/schema/compose-spec.json
 services:
   scrutiny:
-    image: ghcr.io/starosdev/scrutiny:1.80.8-omnibus@sha256:43fdadc1ef009133c60ccfd8e425be4265f91fd887654a0c6c6edd912a3e1cbe
+    image: ghcr.io/starosdev/scrutiny:1.81.0-omnibus@sha256:b9aa6b0c74eba00fc67ad59af0408d95ef61365afca10fd5b66955f5750bcfec
     container_name: scrutiny
     cap_add:
       - SYS_RAWIO
