@@ -10,7 +10,7 @@ spec:
     spec:
       url: oci://ghcr.io/sholdee/charts/crd-schema-publisher
       ref:
-        tag: 2026.1121.63640
+        tag: 2026.1217.223239
       interval: 1h
   interval: 30m
   values:
