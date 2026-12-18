@@ -1,0 +1,25 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: cnpg-artifacts
+spec:
+  interval: 1h
+  url: https://github.com/cloudnative-pg/artifacts
+  ref:
+    branch: main
+    commit: 439a3d92e00880a0b7b47b58413ef9f8dce57767
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: cnpg-catalog
+spec:
+  interval: 1h
+  path: ./image-catalogs-extensions
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: cnpg-artifacts
+  dependsOn:
+    - name: cloudnative-pg
