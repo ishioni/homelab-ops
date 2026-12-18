@@ -19,7 +19,11 @@ spec:
       owner: crowdsec
       secret:
         name: postgres-crowdsec-credentials
-  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie@sha256:9955fe9f9b675c4c4ac3891b96ea58a69dc7e029211c9d6a6cd1b2b68deb57c9
+  imageCatalogRef:
+    apiGroup: postgresql.cnpg.io
+    kind: ClusterImageCatalog
+    major: 19
+    name: postgresql-minimal-trixie
   # For a future recovery, archive to a new serverName instead of writing to the source archive.
   # bootstrap:
   #   recovery:
