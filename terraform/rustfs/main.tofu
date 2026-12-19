@@ -10,7 +10,7 @@ terraform {
   required_providers {
     minio = {
       source  = "aminueza/minio"
-      version = "3.48.2"
+      version = "3.49.0"
     }
     onepassword = {
       source  = "1Password/onepassword"
