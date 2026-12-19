@@ -8,7 +8,7 @@ spec:
   url: https://github.com/cloudnative-pg/artifacts
   ref:
     branch: main
-    commit: 82967fb2f8d77561627279d4b74a9a5040c2be2e
+    commit: 1dcb937ec17afeb98acac332008e1e95f4634dee
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
