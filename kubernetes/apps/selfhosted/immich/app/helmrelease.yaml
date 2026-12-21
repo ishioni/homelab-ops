@@ -56,7 +56,7 @@ spec:
           server:
             image:
               repository: ghcr.io/immich-app/immich-server
-              tag: v4.0.0
+              tag: v4.0.1
             envFrom:
               - secretRef:
                   name: *secret
@@ -110,7 +110,7 @@ spec:
           microservices:
             image:
               repository: ghcr.io/immich-app/immich-server
-              tag: v4.0.0
+              tag: v4.0.1
             envFrom:
               - secretRef:
                   name: *secret
@@ -147,7 +147,7 @@ spec:
           machine-learning:
             image:
               repository: ghcr.io/immich-app/immich-machine-learning
-              tag: v4.0.0
+              tag: v4.0.1
             env:
               MACHINE_LEARNING_MODEL_REVISION: v2
               MACHINE_LEARNING_PRELOAD__CLIP__TEXTUAL: ViT-B-16-SigLIP__webli
