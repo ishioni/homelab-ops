@@ -32,7 +32,7 @@ services:
     user: root
 
   drm-exporter:
-    image: ghcr.io/home-operations/drm-exporter:0.3.6@sha256:d39c531a0032a7c021e8f0da03b24c6e1e469aab8cf2babc78be68a300d7ec5f
+    image: ghcr.io/home-operations/drm-exporter:0.3.7@sha256:ae046e7858067853f37ed0989c5facc0600376bc022fbfce217974e1f53562e7
     container_name: drm-exporter
     restart: unless-stopped
     user: root
