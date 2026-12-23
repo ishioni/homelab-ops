@@ -52,12 +52,15 @@ First apply the Talos API discovery configuration on all control-plane nodes and
 wait for Flux to create `clusterrolebinding/openbao-oidc-discovery`. The OpenBao
 container must be able to reach `https://talos-api.ishioni.casa:6443`.
 From the repository root on a trusted workstation with the Talos cluster's
-kubeconfig, `BAO_ADDR` set as above, and a privileged OpenBao token, run:
+kubeconfig and an authorized `op` CLI, run:
 
 ```sh
 just openbao configure-eso
-unset BAO_TOKEN
 ```
+
+The recipe loads the admin token from `op://Homelab/Openbao/ROOT_TOKEN` through
+`op run`; no manual `BAO_TOKEN` export is needed. `BAO_ADDR` defaults to
+`https://openbao.ishioni.casa`.
 
 Use the recipe for KV v2 at `secret/`, the read-only `external-secrets` policy,
 JWT verification and the `external-secrets` role. ESO presents a token for
