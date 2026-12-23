@@ -19,11 +19,14 @@ switched by installing it.
    kubectl wait --for=create clusterrolebinding/openbao-oidc-discovery --timeout=5m
    ```
 
-3. On a trusted workstation with the cluster kubeconfig, `kubectl`, `curl`, `jq`
-   and the `bao` CLI, authenticate as an OpenBao administrator (token helper or
-   `BAO_TOKEN`). The recipe defaults to `BAO_ADDR=https://openbao.ishioni.casa`.
-   Both the workstation and the running OpenBao container must be able to reach
-   `https://talos-api.ishioni.casa:6443`. Run:
+3. On a trusted workstation with the cluster kubeconfig and the `kubectl`, `curl`,
+   `jq`, `bao` and `op` CLIs, ensure 1Password CLI is authorized to read
+   `op://Homelab/Openbao/ROOT_TOKEN`. The recipe resolves that reference through
+   `op run` and exposes it as `BAO_TOKEN` only to the bootstrap process; no manual
+   `BAO_TOKEN` export is needed. The recipe defaults to
+   `BAO_ADDR=https://openbao.ishioni.casa`. Both the workstation and the running
+   OpenBao container must be able to reach `https://talos-api.ishioni.casa:6443`.
+   Run:
 
    ```sh
    just openbao configure-eso
@@ -32,16 +35,18 @@ switched by installing it.
    The recipe reads the **public API CA** from `kube-system/kube-root-ca.crt`,
    checks the issuer metadata and JWKS without credentials, and configures
    `jwt-talos/` to discover signing keys over CA-verified HTTPS. It does not
-   read the service-account signing key or use 1Password. If you already ran the
-   pinned-key version, rerun this recipe after discovery is available: it updates
-   the same auth mount in place without recreating the store or KV data.
+   read the service-account signing key; its only 1Password access is the OpenBao
+   root token for the bootstrap process. If you already ran the pinned-key
+   version, rerun this recipe after discovery is available: it updates the same
+   auth mount in place without recreating the store or KV data.
 
    It also ensures KV v2 at `secret/`, writes the `external-secrets` policy and
    role, and seeds
    `secret/bootstrap/canary` with `status=ok`. An incompatible existing mount
    or unexpected canary value is an error, not overwritten. Keep admin credentials
-   outside Kubernetes; unset `BAO_TOKEN` after use and retire the initial root
-   token once you have a separate tested admin access path.
+   outside Kubernetes. If you retire the initial root token, update the
+   `op://Homelab/Openbao/ROOT_TOKEN` reference to a replacement admin token before
+   running the recipe again.
 
 ## How a rebuilt cluster logs in
 
