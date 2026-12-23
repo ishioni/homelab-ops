@@ -9,7 +9,9 @@ switched by installing it.
 1. Follow the [TrueNAS runbook](../../../../docker/truenas/07-openbao/README.md)
    to deploy and initialize OpenBao, secure the recovery material, and verify HTTPS access.
 2. Apply the updated `talos/controlplane.yaml.j2` to **all** control-plane nodes
-   (on a fresh rebuild, `just bootstrap cluster` already uses it). Wait for Flux
+   (on a fresh rebuild, `just bootstrap cluster` already uses it). The template
+   sets `--service-account-jwks-uri` so discovery advertises the stable issuer
+   hostname instead of each API server's internal node IP. Wait for Flux
    to **create the discovery binding**, not for the OpenBao store or canary to
    become Ready: first-time login depends on the next step.
 
