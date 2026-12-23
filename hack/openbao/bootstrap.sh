@@ -14,9 +14,13 @@ kubectl --server="${issuer}" -n kube-system get configmap kube-root-ca.crt \
   -o jsonpath='{.data.ca\.crt}' >"${ca_file}"
 jwks_uri="${issuer}/openid/v1/jwks"
 curl_args=(-qfsS --max-time 15 --cacert "${ca_file}")
-if ! curl "${curl_args[@]}" "${issuer}/.well-known/openid-configuration" | \
-  jq -e --arg issuer "${issuer}" --arg jwks "${jwks_uri}" '.issuer == $issuer and .jwks_uri == $jwks' >/dev/null; then
-  echo 'error: anonymous OIDC discovery failed; check the Talos auth config, discovery binding and issuer URL' >&2
+if ! discovery="$(curl "${curl_args[@]}" "${issuer}/.well-known/openid-configuration")"; then
+  echo "error: anonymous OIDC discovery failed at ${issuer}/.well-known/openid-configuration; check the Talos auth config, discovery binding and network reachability" >&2
+  exit 1
+fi
+if ! jq -e --arg issuer "${issuer}" --arg jwks "${jwks_uri}" '.issuer == $issuer and .jwks_uri == $jwks' <<<"${discovery}" >/dev/null; then
+  echo "error: discovery document does not match expected issuer=${issuer} and jwks_uri=${jwks_uri}; got:" >&2
+  jq -c '{issuer,jwks_uri}' <<<"${discovery}" >&2 || printf '%s\n' "${discovery}" >&2
   exit 1
 fi
 if ! curl "${curl_args[@]}" "${jwks_uri}" | jq -e '.keys | type == "array" and length > 0' >/dev/null; then

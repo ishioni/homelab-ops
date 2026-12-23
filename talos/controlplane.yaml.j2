@@ -36,6 +36,8 @@ certExtraSANs:
 extraArgs:
   enable-aggregator-routing: "true"
   feature-gates: HPAScaleToZero=true
+  # Advertise the stable issuer hostname in OIDC discovery, not the node IP.
+  service-account-jwks-uri: https://talos-api.ishioni.casa:6443/openid/v1/jwks
 image: registry.k8s.io/kube-apiserver:v1.37.4
 ---
 apiVersion: v1alpha1
