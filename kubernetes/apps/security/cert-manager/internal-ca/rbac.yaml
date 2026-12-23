@@ -31,6 +31,31 @@ roleRef:
   name: internal-ca-reader
 ---
 apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: internal-ca-reader-token
+  namespace: security
+rules:
+  - apiGroups: [""]
+    resources: [serviceaccounts/token]
+    resourceNames: [internal-ca-reader]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: internal-ca-reader-token
+  namespace: security
+subjects:
+  - kind: ServiceAccount
+    name: external-secrets
+    namespace: security
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: internal-ca-reader-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
   name: internal-ca-reader-reviews

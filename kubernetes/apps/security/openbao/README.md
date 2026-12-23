@@ -72,7 +72,8 @@ Talos bootstrap initializes OpenBao or requires a Bao admin token.
   the issuer in the script before rerunning it.
 
 Flux checks both the store and `security/openbao-canary`. The canary exercises
-an actual KV read and only syncs if its `status` field equals `ok`. To wait
+an actual authenticated KV read of `bootstrap/canary`; its synced Secret should
+contain the seeded `status: ok` field. To wait
 for those same checks manually (no OpenBao credentials):
 
 ```sh

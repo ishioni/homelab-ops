@@ -8,3 +8,4 @@ resources:
   - ./ciliumnetworkpolicy.yaml
   - ./secretstore.yaml
   - ./serviceaccount.yaml
+  - ./rbac.yaml
