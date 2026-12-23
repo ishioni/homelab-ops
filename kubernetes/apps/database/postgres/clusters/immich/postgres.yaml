@@ -31,6 +31,7 @@ spec:
         serverName: immich-v1
   postgresql:
     extensions:
+      - name: pgvector
       - name: vchord
         image:
           reference: ghcr.io/home-operations/vchord:1.5.0@sha256:97b4a1aa15b65c29fa97e84b4270cb235e7bd39e80d4a4b2e91d9fa17997566d
