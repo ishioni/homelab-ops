@@ -38,7 +38,7 @@ extraArgs:
   feature-gates: HPAScaleToZero=true
   # Advertise the stable issuer hostname in OIDC discovery, not the node IP.
   service-account-jwks-uri: https://talos-api.ishioni.casa:6443/openid/v1/jwks
-image: registry.k8s.io/kube-apiserver:v1.37.4
+image: registry.k8s.io/kube-apiserver:v1.38.0
 ---
 apiVersion: v1alpha1
 kind: KubeAuditPolicyConfig
@@ -76,7 +76,7 @@ apiVersion: v1alpha1
 kind: KubeControllerManagerConfig
 extraArgs:
   bind-address: 0.0.0.0
-image: registry.k8s.io/kube-controller-manager:v1.37.4
+image: registry.k8s.io/kube-controller-manager:v1.38.0
 ---
 apiVersion: v1alpha1
 kind: KubeEtcdEncryptionConfig
@@ -101,7 +101,7 @@ issuer:
 apiVersion: v1alpha1
 kind: KubeProxyConfig
 enabled: false
-image: registry.k8s.io/kube-proxy:v1.37.4
+image: registry.k8s.io/kube-proxy:v1.38.0
 ---
 apiVersion: v1alpha1
 kind: KubeSchedulerConfig
@@ -114,7 +114,7 @@ config:
             - name: ImageLocality
 extraArgs:
   bind-address: 0.0.0.0
-image: registry.k8s.io/kube-scheduler:v1.37.4
+image: registry.k8s.io/kube-scheduler:v1.38.0
 ---
 apiVersion: v1alpha1
 kind: KubeTalosAPIAccessConfig
