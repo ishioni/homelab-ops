@@ -21,7 +21,7 @@ spec:
     apiGroup: postgresql.cnpg.io
     kind: ClusterImageCatalog
     major: 19
-    name: postgresql-standard-trixie
+    name: postgresql-minimal-trixie
   plugins:
     - enabled: true
       isWALArchiver: true
