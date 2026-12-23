@@ -1,0 +1,38 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/refs/heads/main/schema/compose-spec.json
+services:
+  openbao:
+    image: ghcr.io/openbao/openbao:2.7.4@sha256:6e7c059d654591ae0bc342e9d86d7f8e8c63ecc3353d1b7ea9087da302969908
+    command: ["server"]
+    container_name: openbao
+    restart: unless-stopped
+    # The upstream entrypoint chowns the bind-mounted data directory and then
+    # drops privileges to the openbao user before starting the server.
+    user: "0:0"
+    environment:
+      TZ: Europe/Warsaw
+      BAO_ADDR: http://127.0.0.1:8200
+      OPENBAO_STATIC_SEAL_KEY: ${OPENBAO_STATIC_SEAL_KEY:?set OPENBAO_STATIC_SEAL_KEY}
+    mem_limit: 512m
+    memswap_limit: 512m
+    networks:
+      apps:
+    expose:
+      - "${APP_PORT:?set APP_PORT}"
+    volumes:
+      - ./config/openbao.hcl:/openbao/config/openbao.hcl:ro
+      - ${DATA_PATH:?set DATA_PATH}/data:/openbao/file
+    labels:
+      dexd.enabled: "true"
+      traefik.enable: "true"
+      traefik.http.services.openbao.loadbalancer.server.port: "${APP_PORT:?set APP_PORT}"
+      traefik.http.routers.openbao.entrypoints: https
+      traefik.http.routers.openbao.rule: Host(`${HOST:?set HOST}`)
+      traefik.http.routers.openbao.service: openbao
+      traefik.http.routers.openbao.tls: true
+      traefik.http.routers.openbao.middlewares: openbao-allow-internal@docker
+      traefik.http.middlewares.openbao-allow-internal.ipallowlist.sourcerange: "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+
+networks:
+  apps:
+    external: true

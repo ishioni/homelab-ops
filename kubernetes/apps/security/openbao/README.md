@@ -1,0 +1,99 @@
+# OpenBao ClusterSecretStore
+
+`openbao` runs alongside `onepassword`. Flux creates the cluster-wide store,
+its Kubernetes identity and a non-sensitive canary. No existing consumer is
+switched by installing it.
+
+## Configure the TrueNAS side once
+
+1. Follow the [TrueNAS runbook](../../../../docker/truenas/07-openbao/README.md)
+   to deploy and initialize OpenBao, secure the recovery material, and verify HTTPS access.
+2. Apply the updated `talos/controlplane.yaml.j2` to **all** control-plane nodes
+   (on a fresh rebuild, `just bootstrap cluster` already uses it). Wait for Flux
+   to **create the discovery binding**, not for the OpenBao store or canary to
+   become Ready: first-time login depends on the next step.
+
+   ```sh
+   kubectl wait --for=create clusterrolebinding/openbao-oidc-discovery --timeout=5m
+   ```
+
+3. On a trusted workstation with the cluster kubeconfig, `kubectl`, `curl`, `jq`
+   and the `bao` CLI, authenticate as an OpenBao administrator (token helper or
+   `BAO_TOKEN`). The recipe defaults to `BAO_ADDR=https://openbao.ishioni.casa`.
+   Both the workstation and the running OpenBao container must be able to reach
+   `https://talos-api.ishioni.casa:6443`. Run:
+
+   ```sh
+   just openbao configure-eso
+   ```
+
+   The recipe reads the **public API CA** from `kube-system/kube-root-ca.crt`,
+   checks the issuer metadata and JWKS without credentials, and configures
+   `jwt-talos/` to discover signing keys over CA-verified HTTPS. It does not
+   read the service-account signing key or use 1Password. If you already ran the
+   pinned-key version, rerun this recipe after discovery is available: it updates
+   the same auth mount in place without recreating the store or KV data.
+
+   It also ensures KV v2 at `secret/`, writes the `external-secrets` policy and
+   role, and seeds
+   `secret/bootstrap/canary` with `status=ok`. An incompatible existing mount
+   or unexpected canary value is an error, not overwritten. Keep admin credentials
+   outside Kubernetes; unset `BAO_TOKEN` after use and retire the initial root
+   token once you have a separate tested admin access path.
+
+## How a rebuilt cluster logs in
+
+`just bootstrap cluster` continues to install ESO and 1Password before Flux.
+Flux then applies this directory as part of the `security` apps. Nothing in
+Talos bootstrap initializes OpenBao or requires a Bao admin token.
+
+- The ESO controller (`security/external-secrets`) can request a token for the
+  dedicated `security/openbao-eso` account. The TokenRequest asks for audience
+  `openbao` and a 10-minute lifetime. There is no stored service-account token.
+- ESO posts that token to `/v1/auth/jwt-talos/login`. OpenBao verifies its
+  signature using the issuer's published keys, and checks issuer, audience
+  `openbao`, and subject `system:serviceaccount:security:openbao-eso`. The
+  short-lived OpenBao token authorizes reads, not writes, on the shared KV mount.
+- In addition to its existing health endpoints, Talos permits anonymous requests
+  to `/.well-known/openid-configuration` and `/openid/v1/jwks`. The Flux binding
+  authorizes reads using `system:service-account-issuer-discovery`. OpenBao needs
+  this path to fetch or refresh keys, not a TokenReview credential for each login.
+- A rebuild can change the ServiceAccount UID or signing key without requiring
+  changes on TrueNAS: the role matches namespace and name, and discovery supplies
+  the public keys. The issuer URL and trusted API CA must stay the same. If the CA
+  changes, rerun `just openbao configure-eso`; if the issuer changes, also update
+  the issuer in the script before rerunning it.
+
+Flux checks both the store and `security/openbao-canary`. The canary exercises
+an actual KV read and only syncs if its `status` field equals `ok`. To wait
+for those same checks manually (no OpenBao credentials):
+
+```sh
+just openbao verify
+```
+
+If verification fails, inspect the Ready conditions and events on
+`clustersecretstore/openbao` and `security/externalsecret/openbao-canary`.
+For discovery errors, check DNS, routing and TLS from the OpenBao container to
+both issuer endpoints. Do not reinitialize OpenBao to fix a readiness error.
+
+## Migrate and roll back one consumer at a time
+
+Populate the corresponding KV v2 path and properties first, then change that
+`ExternalSecret`'s `spec.secretStoreRef` to `{kind: ClusterSecretStore, name: openbao}`.
+For example, `remoteRef.key: crowdsec` reads `secret/data/crowdsec`. Verify the
+consumer reports `Ready=True` (reason `SecretSynced`) and its target has the
+expected keys. Roll back by restoring its old reference and any changed key
+mapping; keep the original 1Password item until cutover is verified.
+
+This store authenticates **ESO, not the workload**. All namespaces allowed to
+use it share the same readable paths; a different target namespace is not an
+OpenBao policy boundary. Don't place data on this mount that must not be
+accessible through the shared store.
+
+Leave 1Password Connect, its store, the bootstrap Secret and `tofu-op-secret`
+in place during migration. Before moving a **pre-Flux** dependency, extend the
+ESO postsync stage in `bootstrap/helmfile/apps.yaml` to apply the same identity,
+RBAC (including discovery) and store manifests and wait for readiness; a Flux-only store cannot
+bootstrap Flux itself. Terraform and Talos provisioning are separate consumers
+and are unchanged here.
