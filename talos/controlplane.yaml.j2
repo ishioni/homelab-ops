@@ -54,6 +54,9 @@ configuration:
       - path: /livez
       - path: /readyz
       - path: /healthz
+      # OpenBao fetches the service-account issuer metadata and public keys.
+      - path: /.well-known/openid-configuration
+      - path: /openid/v1/jwks
     enabled: true
   jwt: []
 ---

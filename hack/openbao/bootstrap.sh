@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Operator workstation only. A normal Talos rebuild must not rewrite this trust.
+export BAO_ADDR="${BAO_ADDR:-https://openbao.ishioni.casa}"
+readonly issuer='https://talos-api.ishioni.casa:6443'
+readonly script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
+# Use the trusted kubeconfig only to obtain the API CA. Probe both discovery
+# endpoints anonymously, as the TrueNAS server will, before changing OpenBao.
+ca_file="$(mktemp)"
+trap 'rm -f "${ca_file}"' EXIT
+kubectl --server="${issuer}" -n kube-system get configmap kube-root-ca.crt \
+  -o jsonpath='{.data.ca\.crt}' >"${ca_file}"
+jwks_uri="${issuer}/openid/v1/jwks"
+curl_args=(-qfsS --max-time 15 --cacert "${ca_file}")
+if ! curl "${curl_args[@]}" "${issuer}/.well-known/openid-configuration" | \
+  jq -e --arg issuer "${issuer}" --arg jwks "${jwks_uri}" '.issuer == $issuer and .jwks_uri == $jwks' >/dev/null; then
+  echo 'error: anonymous OIDC discovery failed; check the Talos auth config, discovery binding and issuer URL' >&2
+  exit 1
+fi
+if ! curl "${curl_args[@]}" "${jwks_uri}" | jq -e '.keys | type == "array" and length > 0' >/dev/null; then
+  echo 'error: could not read public service-account keys from the issuer JWKS endpoint' >&2
+  exit 1
+fi
+
+mounts="$(bao secrets list -format=json)"
+auth="$(bao auth list -format=json)"
+if ! jq -e '(."secret/" == null) or (."secret/" | .type == "kv" and .options.version == "2")' <<<"${mounts}" >/dev/null; then
+  echo 'error: secret/ already exists and is not KV v2' >&2
+  exit 1
+fi
+if ! jq -e '(."jwt-talos/" == null) or (."jwt-talos/".type == "jwt")' <<<"${auth}" >/dev/null; then
+  echo 'error: jwt-talos/ already exists and is not JWT auth' >&2
+  exit 1
+fi
+if ! jq -e 'has("secret/")' <<<"${mounts}" >/dev/null; then
+  bao secrets enable -path=secret -version=2 kv >/dev/null
+fi
+if ! jq -e 'has("jwt-talos/")' <<<"${auth}" >/dev/null; then
+  bao auth enable -path=jwt-talos jwt >/dev/null
+fi
+
+bao policy write external-secrets "${script_dir}/policies/external-secrets.hcl" >/dev/null
+bao write auth/jwt-talos/config \
+  oidc_discovery_url="${issuer}" oidc_discovery_ca_pem="@${ca_file}" bound_issuer="${issuer}" >/dev/null
+bao write auth/jwt-talos/role/external-secrets \
+  role_type=jwt bound_audiences=openbao bound_subject=system:serviceaccount:security:openbao-eso \
+  user_claim=sub token_policies=external-secrets token_ttl=10m token_max_ttl=10m >/dev/null
+
+# Create only on first run; never overwrite existing KV data on a failed read.
+if ! status="$(bao kv get -mount=secret -field=status bootstrap/canary)"; then
+  bao kv put -mount=secret -cas=0 bootstrap/canary status=ok >/dev/null
+elif [[ "${status}" != ok ]]; then
+  echo 'error: expected status=ok at secret/bootstrap/canary; leaving existing data untouched' >&2
+  exit 1
+fi
+printf '%s\n' 'OpenBao configured. Once Flux has applied the store, run: just openbao verify'

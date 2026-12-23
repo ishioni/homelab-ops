@@ -1,0 +1,5 @@
+---
+external_secrets:
+  OPENBAO_STATIC_SEAL_KEY: op://Homelab/openbao/UNSEAL_KEY
+compose_files:
+  - docker-compose.yml

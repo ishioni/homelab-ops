@@ -16,6 +16,13 @@ spec:
   values:
     leaderElect: true
     replicaCount: 2
+    serviceAccount:
+      create: true
+      name: external-secrets
+    rbac:
+      create: true
+      # The OpenBao app grants TokenRequest only for security/openbao-eso.
+      serviceAccountTokenCreate: false
     topologySpreadConstraints:
       - maxSkew: 1
         topologyKey: kubernetes.io/hostname

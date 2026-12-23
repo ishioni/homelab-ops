@@ -12,6 +12,9 @@ mod bootstrap "bootstrap"
 [group: 'k8s']
 mod kube "kubernetes"
 
+[group: 'openbao']
+mod openbao "hack/openbao"
+
 [group: 'talos']
 mod talos "talos"
 

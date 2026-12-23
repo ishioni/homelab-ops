@@ -1,0 +1,34 @@
+---
+# yaml-language-server: $schema=https://crd.movishell.pl/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app openbao
+  namespace: &namespace security
+spec:
+  dependsOn:
+    - name: external-secrets
+  healthChecks:
+    - apiVersion: external-secrets.io/v1
+      kind: ClusterSecretStore
+      name: openbao
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      name: openbao-canary
+      namespace: *namespace
+  healthCheckExprs:
+    - apiVersion: external-secrets.io/v1
+      kind: ClusterSecretStore
+      failed: &failed has(status.conditions) && status.conditions.exists(e, e.type == 'Ready' && e.status == 'False')
+      current: &current has(status.conditions) && status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      failed: *failed
+      current: *current
+  interval: 30m
+  path: ./kubernetes/apps/security/openbao/app
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: homelab-ops
+    namespace: flux-system
