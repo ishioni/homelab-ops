@@ -5,28 +5,35 @@ machine:
   ca:
     crt: op://homelab/talos/MACHINE_CA_CRT
     key: op://homelab/talos/MACHINE_CA_KEY
-cluster:
-  # Talos merges each CA as a unit, so the certificate must be repeated with the key.
-  ca:
-    crt: op://homelab/talos/CLUSTER_CA_CRT
-    key: op://homelab/talos/CLUSTER_CA_KEY
-  aggregatorCA:
-    crt: op://homelab/talos/AGGREGATOR_CA_CRT
-    key: op://homelab/talos/AGGREGATOR_CA_KEY
-  etcd:
-    advertisedSubnets: ["10.1.2.0/24"]
-    ca:
-      crt: op://homelab/talos/ETCD_CA_CRT
-      key: op://homelab/talos/ETCD_CA_KEY
-    extraArgs:
-      listen-metrics-urls: http://0.0.0.0:2381
-      auto-compaction-mode: periodic
-      auto-compaction-retention: 1h
+---
+apiVersion: v1alpha1
+kind: EtcdCAConfig
+issuingCA:
+  cert: |
+{{ ENV.ETCD_CA_CRT | indent(width=4, first=true) }}
+  key: |
+{{ ENV.ETCD_CA_KEY | indent(width=4, first=true) }}
+---
+apiVersion: v1alpha1
+kind: EtcdMemberConfig
+advertisedSubnets: ["10.1.2.0/24"]
+extraArgs:
+  listen-metrics-urls: http://0.0.0.0:2381
+  auto-compaction-mode: periodic
+  auto-compaction-retention: 1h
 ---
 apiVersion: v1alpha1
 kind: KubeNodeConfig
 labels:
   node-role.kubernetes.io/control-plane: ""
+---
+apiVersion: v1alpha1
+kind: KubeAPIServerCAConfig
+issuingCA:
+  cert: |
+{{ ENV.CLUSTER_CA_CRT | indent(width=4, first=true) }}
+  key: |
+{{ ENV.CLUSTER_CA_KEY | indent(width=4, first=true) }}
 ---
 apiVersion: v1alpha1
 kind: KubeAPIServerConfig
@@ -39,6 +46,14 @@ extraArgs:
   # Advertise the stable issuer hostname in OIDC discovery, not the node IP.
   service-account-jwks-uri: https://talos-api.ishioni.casa:6443/openid/v1/jwks
 image: registry.k8s.io/kube-apiserver:v1.37.4
+---
+apiVersion: v1alpha1
+kind: KubeAggregatorCAConfig
+issuingCA:
+  cert: |
+{{ ENV.AGGREGATOR_CA_CRT | indent(width=4, first=true) }}
+  key: |
+{{ ENV.AGGREGATOR_CA_KEY | indent(width=4, first=true) }}
 ---
 apiVersion: v1alpha1
 kind: KubeAuditPolicyConfig
