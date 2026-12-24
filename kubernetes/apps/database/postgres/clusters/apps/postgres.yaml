@@ -19,7 +19,7 @@ spec:
     apiGroup: postgresql.cnpg.io
     kind: ClusterImageCatalog
     major: 19
-    name: postgresql-minimal-trixie
+    name: home-operations-minimal-trixie
   # For a future recovery, archive to a new serverName instead of writing to the source archive.
   # bootstrap:
   #   recovery:

@@ -21,7 +21,7 @@ spec:
     apiGroup: postgresql.cnpg.io
     kind: ClusterImageCatalog
     major: 19
-    name: postgresql-minimal-trixie
+    name: home-operations-minimal-trixie
   plugins:
     - enabled: true
       isWALArchiver: true
@@ -33,12 +33,6 @@ spec:
     extensions:
       - name: pgvector
       - name: vchord
-        image:
-          reference: ghcr.io/home-operations/vchord:1.5.0@sha256:97b4a1aa15b65c29fa97e84b4270cb235e7bd39e80d4a4b2e91d9fa17997566d
-        dynamic_library_path:
-          - /usr/lib/postgresql/19/lib
-        extension_control_path:
-          - /usr/share/postgresql/19/
     shared_preload_libraries: ["vchord.so"]
     pg_hba:
       - hostnossl all all all reject
