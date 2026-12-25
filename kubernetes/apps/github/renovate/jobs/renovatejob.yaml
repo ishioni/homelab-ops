@@ -16,10 +16,7 @@ spec:
     - name: RENOVATE_ALLOWED_COMMANDS
       value: '["^helm-docs ", "^helm-schema "]'
     - name: RENOVATE_REDIS_URL
-      valueFrom:
-        secretKeyRef:
-          name: ishioni-bot-token
-          key: RENOVATE_REDIS_URL
+      value: redis://dragonfly.database.svc.cluster.local:6379/1
   image: ghcr.io/renovatebot/renovate:45.51.4
   parallelism: 5
   resources:
