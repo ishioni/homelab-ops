@@ -28,7 +28,7 @@ spec:
           user: crowdsec
           password: $${DB_PASSWORD}
           db_name: crowdsec
-          host: postgres-crowdsec-rw.database.svc.cluster.local
+          host: postgres-crowdsec-rw.network.svc.cluster.local
           port: 5432
         api:
           server:
@@ -50,11 +50,17 @@ spec:
           mountPath: /staging/etc/crowdsec/local_api_credentials.yaml
           subPath: local_api_credentials.yaml
           readOnly: true
+      env:
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgres-crowdsec-app
+              key: password
       envFrom:
         - secretRef:
             name: &secret crowdsec-secret
       podAnnotations:
-        secret.reloader.stakater.com/reload: crowdsec-secret,crowdsec-lapi-cscli-credentials
+        secret.reloader.stakater.com/reload: crowdsec-secret,crowdsec-lapi-cscli-credentials,postgres-crowdsec-app
       persistentVolume:
         data:
           enabled: false
