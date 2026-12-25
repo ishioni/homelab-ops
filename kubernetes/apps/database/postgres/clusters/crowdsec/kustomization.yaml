@@ -6,5 +6,4 @@ resources:
   - ./externalsecret.yaml
   - ./postgres.yaml
   - ./backup.yaml
-  - ./certificate.yaml
   - ./ciliumnetworkpolicy.yaml

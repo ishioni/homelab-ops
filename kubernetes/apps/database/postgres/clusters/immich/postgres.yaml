@@ -12,9 +12,6 @@ spec:
     topologyKey: kubernetes.io/hostname
     podAntiAffinityType: required
   enableSuperuserAccess: true
-  certificates:
-    serverCASecret: postgres-immich-server-tls
-    serverTLSSecret: postgres-immich-server-tls
   instances: 3
   smartShutdownTimeout: 30
   imageCatalogRef:
