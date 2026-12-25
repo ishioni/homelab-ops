@@ -18,19 +18,10 @@ spec:
     controllers:
       paperless:
         annotations:
-          secret.reloader.stakater.com/reload: &secret paperless-secret
+          secret.reloader.stakater.com/reload: paperless-secret,paperless-db
         pod:
           securityContext:
             supplementalGroups: [1000]
-        initContainers:
-          01-init-db:
-            image:
-              repository: ghcr.io/home-operations/postgres-init
-              tag: 19.0@sha256:b49e2f1f373d932ab41614633ac89fa506e5d21bb13cc18d9c96ca026e51f502
-              pullPolicy: IfNotPresent
-            envFrom:
-              - secretRef:
-                  name: *secret
         containers:
           app:
             image:
@@ -61,7 +52,9 @@ spec:
               USERMAP_GID: 1000
             envFrom:
               - secretRef:
-                  name: *secret
+                  name: &secret paperless-secret
+              - secretRef:
+                  name: paperless-db
             resources:
               requests:
                 cpu: 100m

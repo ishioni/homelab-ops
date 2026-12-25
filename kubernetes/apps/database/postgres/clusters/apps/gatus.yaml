@@ -1,0 +1,56 @@
+---
+# yaml-language-server: $schema=https://crd.movishell.pl/postgresql.cnpg.io/databaserole_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: gatus
+spec:
+  cluster:
+    name: postgres-apps
+  name: gatus
+  login: true
+  databaseRoleReclaimPolicy: retain
+  password:
+    mode: generate
+    secret: gatus-password
+---
+# yaml-language-server: $schema=https://crd.movishell.pl/postgresql.cnpg.io/database_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: gatus
+spec:
+  cluster:
+    name: postgres-apps
+  name: gatus
+  owner: gatus
+---
+# yaml-language-server: $schema=https://crd.movishell.pl/rbac.authorization.k8s.io/role_v1.json
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: gatus-db-secret-reader
+  namespace: database
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["gatus-password"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["authorization.k8s.io"]
+    resources: ["selfsubjectrulesreviews"]
+    verbs: ["create"]
+---
+# yaml-language-server: $schema=https://crd.movishell.pl/rbac.authorization.k8s.io/rolebinding_v1.json
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: gatus-db-secret-reader
+  namespace: database
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: gatus-db-secret-reader
+subjects:
+  - kind: ServiceAccount
+    name: gatus-db
+    namespace: monitor

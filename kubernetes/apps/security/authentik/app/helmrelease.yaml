@@ -16,10 +16,12 @@ spec:
   values:
     global:
       deploymentAnnotations:
-        secret.reloader.stakater.com/reload: &secret authentik-secret
+        secret.reloader.stakater.com/reload: authentik-secret,authentik-db
       envFrom:
         - secretRef:
-            name: *secret
+            name: &secret authentik-secret
+        - secretRef:
+            name: authentik-db
       # volumes:
       #   - name: media
       #     persistentVolumeClaim:
@@ -29,12 +31,6 @@ spec:
       #     mountPath: /media
     server:
       replicas: 1
-      initContainers:
-        - name: init-db
-          image: ghcr.io/home-operations/postgres-init:19.0@sha256:b49e2f1f373d932ab41614633ac89fa506e5d21bb13cc18d9c96ca026e51f502
-          envFrom:
-            - secretRef:
-                name: *secret
       resources:
         requests:
           cpu: 100m
