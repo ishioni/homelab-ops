@@ -73,12 +73,7 @@ spec:
           - path: /etc/searxng/limiter.toml
             subPath: limiter.toml
             readOnly: true
-      internal-ca:
-        type: secret
-        name: searxng-internal-ca
-        globalMounts:
-          - path: /etc/internal-ca
-            readOnly: true
+
       tmpfs:
         type: emptyDir
         advancedMounts:
