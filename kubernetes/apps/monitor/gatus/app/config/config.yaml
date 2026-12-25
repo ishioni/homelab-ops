@@ -30,7 +30,7 @@ endpoints:
         send-on-resolved: true
   - name: postgres-immich
     group: Services
-    url: tcp://postgres-immich-rw.database.svc.cluster.local:5432
+    url: tcp://postgres-immich-rw.selfhosted.svc.cluster.local:5432
     interval: 1m
     conditions:
       - "[CONNECTED] == true"
