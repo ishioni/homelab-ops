@@ -11,8 +11,6 @@ spec:
     - ../../../../components/postgres/vchord
     - ../../../../components/gpu
   dependsOn:
-    - name: postgres-immich
-      namespace: database
     - name: dragonfly-cluster
       namespace: database
     - name: external-secrets
