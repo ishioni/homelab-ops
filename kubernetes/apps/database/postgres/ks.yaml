@@ -71,32 +71,3 @@ spec:
     namespace: flux-system
   targetNamespace: database
   wait: true
----
-# yaml-language-server: $schema=https://crd.movishell.pl/kustomize.toolkit.fluxcd.io/kustomization_v1.json
-apiVersion: kustomize.toolkit.fluxcd.io/v1
-kind: Kustomization
-metadata:
-  name: postgres-component-test
-  namespace: database
-spec:
-  components:
-    - ../../../../../components/postgres
-    - ../../../../../components/postgres/vchord
-    - ../../../../../components/postgres/initdb
-  dependsOn:
-    - name: cloudnative-pg-shared
-      namespace: database
-    - name: openebs
-      namespace: storage
-  interval: 30m
-  path: ./kubernetes/apps/database/postgres/clusters/component-testing
-  postBuild:
-    substitute:
-      APP: component-test
-  prune: true
-  sourceRef:
-    kind: GitRepository
-    name: homelab-ops
-    namespace: flux-system
-  targetNamespace: database
-  wait: true
