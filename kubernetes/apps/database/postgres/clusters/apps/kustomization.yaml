@@ -17,3 +17,12 @@ patches:
         path: /spec/superuserSecret
         value:
           name: cloudnative-pg-secret
+      - op: replace
+        path: /spec/bootstrap
+        value:
+          initdb:
+            database: app
+            encoding: UTF8
+            localeCType: C
+            localeCollate: C
+            owner: app
