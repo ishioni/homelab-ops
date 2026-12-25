@@ -1,0 +1,55 @@
+---
+# yaml-language-server: $schema=https://crd.movishell.pl/postgresql.cnpg.io/cluster_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: postgres-${APP}
+  annotations:
+    cnpg.io/skipEmptyWalArchiveCheck: enabled
+spec:
+  affinity:
+    enablePodAntiAffinity: true
+    podAntiAffinityType: required
+  instances: 3
+  imageCatalogRef:
+    apiGroup: postgresql.cnpg.io
+    kind: ClusterImageCatalog
+    name: home-operations-minimal-trixie
+    major: ${PG_MAJOR:=19}
+  managed:
+    services:
+      disabledDefaultServices: ["r", "ro"]
+  primaryUpdateStrategy: unsupervised
+  primaryUpdateMethod: switchover
+  storage:
+    size: ${PG_STORAGE:=20Gi}
+    storageClass: ${PG_STORAGECLASS:=openebs-hostpath}
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: postgres-${APP}
+  postgresql:
+    parameters:
+      archive_timeout: 5min
+    synchronous:
+      method: any
+      number: 1
+      dataDurability: preferred
+  resources:
+    requests:
+      cpu: ${PG_CPU_REQ:=100m}
+      memory: ${PG_MEM_REQ:=256Mi}
+    limits:
+      memory: ${PG_MEM_LIMIT:=1Gi}
+  bootstrap:
+    initdb:
+      database: ${APP}
+    recovery:
+      source: backups
+  externalClusters:
+    - name: backups
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: postgres-${APP}
