@@ -1,0 +1,56 @@
+---
+# yaml-language-server: $schema=https://crd.movishell.pl/postgresql.cnpg.io/databaserole_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: vaultwarden
+spec:
+  cluster:
+    name: postgres-apps
+  name: vaultwarden
+  login: true
+  databaseRoleReclaimPolicy: retain
+  password:
+    mode: generate
+    secret: vaultwarden-password
+---
+# yaml-language-server: $schema=https://crd.movishell.pl/postgresql.cnpg.io/database_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: vaultwarden
+spec:
+  cluster:
+    name: postgres-apps
+  name: vaultwarden
+  owner: vaultwarden
+---
+# yaml-language-server: $schema=https://crd.movishell.pl/rbac.authorization.k8s.io/role_v1.json
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: vaultwarden-db-secret-reader
+  namespace: database
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["vaultwarden-password"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["authorization.k8s.io"]
+    resources: ["selfsubjectrulesreviews"]
+    verbs: ["create"]
+---
+# yaml-language-server: $schema=https://crd.movishell.pl/rbac.authorization.k8s.io/rolebinding_v1.json
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: vaultwarden-db-secret-reader
+  namespace: database
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: vaultwarden-db-secret-reader
+subjects:
+  - kind: ServiceAccount
+    name: vaultwarden-db
+    namespace: security

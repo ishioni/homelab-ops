@@ -3,12 +3,18 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+  - ./atuin.yaml
+  - ./authentik.yaml
   - ./bazarr.yaml
+  - ./externalsecret.yaml
+  - ./gatus.yaml
   - ./lidarr.yaml
+  - ./meshmonitor.yaml
+  - ./paperless.yaml
   - ./prowlarr.yaml
   - ./radarr.yaml
   - ./sonarr.yaml
-  - ./externalsecret.yaml
+  - ./vaultwarden.yaml
 patches:
   - target:
       group: postgresql.cnpg.io
