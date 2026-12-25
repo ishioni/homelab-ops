@@ -1,0 +1,13 @@
+---
+# yaml-language-server: $schema=https://crd.movishell.pl/monitoring.coreos.com/podmonitor_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: &app postgres-${APP}
+spec:
+  podMetricsEndpoints:
+    - port: metrics
+  selector:
+    matchLabels:
+      cnpg.io/cluster: *app
+      cnpg.io/podRole: instance

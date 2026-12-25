@@ -1,0 +1,30 @@
+---
+# yaml-language-server: $schema=https://crd.movishell.pl/barmancloud.cnpg.io/objectstore_v1.json
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: postgres-${APP}
+spec:
+  configuration:
+    data:
+      compression: zstd
+    destinationPath: s3://cloudnative-pg/${APP}/
+    endpointURL: https://rs3.${PRIVATE_DOMAIN}
+    s3Credentials:
+      accessKeyId:
+        name: postgres-s3-${APP}
+        key: s3-access-key
+      secretAccessKey:
+        name: postgres-s3-${APP}
+        key: s3-secret-key
+    wal:
+      compression: zstd
+      maxParallel: 4
+  retentionPolicy: ${PG_RETENTION:=7d}
+  instanceSidecarConfiguration:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 1Gi
