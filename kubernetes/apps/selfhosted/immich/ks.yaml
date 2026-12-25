@@ -7,6 +7,9 @@ metadata:
   namespace: &namespace selfhosted
 spec:
   components:
+    - ../../../../components/postgres
+    - ../../../../components/postgres/vchord
+    - ../../../../components/postgres/initdb
     - ../../../../components/gpu
   dependsOn:
     - name: postgres-immich
