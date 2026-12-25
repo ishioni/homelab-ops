@@ -41,13 +41,9 @@ releases:
     namespace: kube-system
     needs: ["kube-system/cilium"]
 
-  - name: spegel
-    namespace: kube-system
-    needs: ["kube-system/cilium"]
-
   - name: external-secrets
     namespace: security
-    needs: ["kube-system/spegel"]
+    needs: ["kube-system/cilium"]
 
   - name: onepassword
     namespace: security
