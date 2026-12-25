@@ -22,15 +22,6 @@ spec:
         type: statefulset
         annotations:
           secret.reloader.stakater.com/reload: &secret bazarr-secret
-        initContainers:
-          01-init-db:
-            image:
-              repository: ghcr.io/home-operations/postgres-init
-              tag: 19.0@sha256:b49e2f1f373d932ab41614633ac89fa506e5d21bb13cc18d9c96ca026e51f502
-              pullPolicy: IfNotPresent
-            envFrom:
-              - secretRef:
-                  name: *secret
         pod:
           securityContext:
             runAsNonRoot: true

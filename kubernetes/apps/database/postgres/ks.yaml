@@ -29,6 +29,8 @@ metadata:
   name: postgres-apps
   namespace: database
 spec:
+  components:
+    - ../../../../../components/postgres
   dependsOn:
     - name: cloudnative-pg-shared
       namespace: database
@@ -41,6 +43,13 @@ spec:
       namespace: database
   interval: 30m
   path: ./kubernetes/apps/database/postgres/clusters/apps
+  postBuild:
+    substitute:
+      APP: apps
+      PG_STORAGE: 20Gi
+      PG_CPU_REQ: 500m
+      PG_MEM_REQ: 1Gi
+      PG_MEM_LIMIT: 2Gi
   prune: true
   sourceRef:
     kind: GitRepository
