@@ -7,6 +7,8 @@ metadata:
   namespace: &namespace selfhosted
 spec:
   components:
+    - ../../../../components/postgres
+    - ../../../../components/postgres/vchord
     - ../../../../components/gpu
   dependsOn:
     - name: postgres-immich
@@ -25,6 +27,9 @@ spec:
     substitute:
       APP: *app
       HOSTNAME: photos.${PUBLIC_DOMAIN}
+      PG_CPU_REQ: 200m
+      PG_MEM_REQ: 1Gi
+      PG_MEM_LIMIT: 2Gi
   prune: true
   sourceRef:
     kind: GitRepository

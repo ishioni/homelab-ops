@@ -43,10 +43,10 @@ spec:
     limits:
       memory: ${PG_MEM_LIMIT:=1Gi}
   bootstrap:
-    initdb:
-      database: ${APP}
     recovery:
       source: backups
+      database: ${APP}
+      owner: ${APP}
   externalClusters:
     - name: backups
       plugin:
