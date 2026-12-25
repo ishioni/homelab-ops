@@ -6,11 +6,14 @@ metadata:
   name: &app crowdsec
   namespace: &namespace network
 spec:
+  components:
+    - ../../../../components/postgres
+    - ../../../../components/postgres/initdb
   dependsOn:
+    - name: external-secrets
+      namespace: security
     - name: envoy-gateway-config
       namespace: network
-    - name: postgres-crowdsec
-      namespace: database
   healthChecks:
     - apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease
@@ -18,6 +21,10 @@ spec:
       namespace: *namespace
   interval: 30m
   path: ./kubernetes/apps/network/crowdsec/app
+  postBuild:
+    substitute:
+      APP: *app
+      PG_STORAGE: 5Gi
   prune: true
   sourceRef:
     kind: GitRepository
