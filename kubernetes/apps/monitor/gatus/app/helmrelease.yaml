@@ -34,15 +34,6 @@ spec:
             name: *secret
       logLevel: WARN
 
-    volumes:
-      - name: internal-ca
-        secret:
-          secretName: gatus-internal-ca
-    volumeMounts:
-      - name: internal-ca
-        mountPath: /etc/internal-ca
-        readOnly: true
-
     sidecar:
       kinds:
         httproute:
@@ -54,10 +45,6 @@ spec:
         envFrom:
           - secretRef:
               name: *secret
-        volumeMounts:
-          - name: internal-ca
-            mountPath: /etc/internal-ca
-            readOnly: true
 
     config:
       existingConfigMap: *configmap
