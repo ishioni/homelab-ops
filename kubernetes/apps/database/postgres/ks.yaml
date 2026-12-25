@@ -47,6 +47,9 @@ spec:
     substitute:
       APP: apps
       PG_STORAGE: 20Gi
+      PG_CPU_REQ: 500m
+      PG_MEM_REQ: 1Gi
+      PG_MEM_LIMIT: 2Gi
   prune: true
   sourceRef:
     kind: GitRepository
