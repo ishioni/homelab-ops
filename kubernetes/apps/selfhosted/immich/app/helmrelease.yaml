@@ -35,8 +35,6 @@ spec:
             envFrom:
               - secretRef:
                   name: *secret
-            env:
-              PGSSLMODE: disable
         pod:
           securityContext:
             runAsUser: 1000

@@ -30,7 +30,6 @@ spec:
           db_name: crowdsec
           host: postgres-crowdsec-rw.database.svc.cluster.local
           port: 5432
-          sslmode: disable
         api:
           server:
             auto_registration:
