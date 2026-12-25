@@ -8,7 +8,6 @@ metadata:
 spec:
   components:
     - ../../../../components/postgres
-    - ../../../../components/postgres/initdb
   dependsOn:
     - name: external-secrets
       namespace: security
