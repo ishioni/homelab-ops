@@ -25,16 +25,7 @@ spec:
       server:
         strategy: RollingUpdate
         annotations:
-          secret.reloader.stakater.com/reload: &secret immich-secret
-        initContainers:
-          01-init-db:
-            image:
-              repository: ghcr.io/home-operations/postgres-init
-              tag: 19.0@sha256:b49e2f1f373d932ab41614633ac89fa506e5d21bb13cc18d9c96ca026e51f502
-              pullPolicy: IfNotPresent
-            envFrom:
-              - secretRef:
-                  name: *secret
+          secret.reloader.stakater.com/reload: &reload-secrets immich-secret,postgres-immich-app
         pod:
           securityContext:
             runAsUser: 1000
@@ -56,8 +47,24 @@ spec:
               tag: v4.0.1
             envFrom:
               - secretRef:
-                  name: *secret
+                  name: &secret immich-secret
             env:
+              DB_HOSTNAME: &db-host postgres-immich-rw.selfhosted.svc.cluster.local
+              DB_DATABASE_NAME: &db-name immich
+              DB_PORT: &db-port "5432"
+              DB_USERNAME: &db-user
+                valueFrom:
+                  secretKeyRef:
+                    name: &db-secret postgres-immich-app
+                    key: username
+              DB_PASSWORD: &db-password
+                valueFrom:
+                  secretKeyRef:
+                    name: *db-secret
+                    key: password
+              REDIS_HOSTNAME: &redis-host dragonfly.database.svc.cluster.local
+              REDIS_PORT: &redis-port "6379"
+              REDIS_DBINDEX: &redis-dbindex "0"
               IMMICH_CONFIG_FILE: /config/immich-config.yaml
               IMMICH_WORKERS_INCLUDE: api
             resources:
@@ -84,7 +91,7 @@ spec:
       microservices:
         strategy: RollingUpdate
         annotations:
-          secret.reloader.stakater.com/reload: *secret
+          secret.reloader.stakater.com/reload: *reload-secrets
         pod:
           resourceClaims:
             - name: gpu
@@ -111,6 +118,14 @@ spec:
               - secretRef:
                   name: *secret
             env:
+              DB_HOSTNAME: *db-host
+              DB_DATABASE_NAME: *db-name
+              DB_PORT: *db-port
+              DB_USERNAME: *db-user
+              DB_PASSWORD: *db-password
+              REDIS_HOSTNAME: *redis-host
+              REDIS_PORT: *redis-port
+              REDIS_DBINDEX: *redis-dbindex
               IMMICH_CONFIG_FILE: /config/immich-config.yaml
               IMMICH_WORKERS_EXCLUDE: api
             resources:
