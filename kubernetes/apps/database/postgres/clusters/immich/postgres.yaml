@@ -34,8 +34,6 @@ spec:
       - name: pgvector
       - name: vchord
     shared_preload_libraries: ["vchord.so"]
-    pg_hba:
-      - hostnossl all all all reject
     parameters:
       archive_timeout: "1min"
       autovacuum_vacuum_scale_factor: "0.1"
