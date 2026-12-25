@@ -4,15 +4,15 @@ CrowdSec reads public Envoy logs and enforces decisions using a fail-open `Secur
 
 ## Prerequisite
 
-Create a `crowdsec` item in the `onepassword` secret store with three independently generated strong secrets before merging:
+Create a `crowdsec` item in the `onepassword` secret store with two independently generated strong secrets before deploying:
 
 - `BOUNCER_KEY`: shared by LAPI and the Envoy bouncer.
-- `POSTGRES_PASS`: the dedicated PostgreSQL application user's password.
+
 - `LAPI_PASSWORD`: the local `cscli` LAPI user's password.
 
-External Secrets supplies the database password to both the `database` and `network` namespaces and creates the LAPI and bouncer credentials. Do not put secrets in Git. The PostgreSQL cluster and Helm releases cannot become ready without them. Key rotation must be coordinated with the bouncer registration persisted in PostgreSQL; updating the secret alone may not replace an existing registered key. The chart's CAPI registration hook also creates a Kubernetes Secret; back up the database and these credentials and test recovery together.
+CloudNativePG supplies the PostgreSQL credentials through `network/postgres-crowdsec-app`. External Secrets supplies the `cscli` and bouncer credentials. Do not put secrets in Git. Key rotation must be coordinated with the bouncer registration persisted in PostgreSQL; updating the secret alone may not replace an existing registered key. The chart's CAPI registration hook also creates a Kubernetes Secret; back up the database and these credentials and test recovery together.
 
-A dedicated three-instance CloudNativePG cluster stores its data on `openebs-hostpath`, archives WAL to the existing `rustfs` object store, and runs daily backups. LAPI uses PostgreSQL and has no data or configuration PVC; its configuration is supplied through chart-generated ConfigMaps and Secrets. One LAPI replica remains a single point of failure. Database PVCs are node-local, so recovery still depends on healthy replicas and tested backups. CrowdSec's online community API is enabled and the agent downloads its collection from the CrowdSec Hub; Console enrollment and AppSec are not configured.
+The three-instance `network/postgres-crowdsec` cluster stores its data on `openebs-hostpath`, archives WAL to `s3://cloudnative-pg/crowdsec/`, and runs daily backups. LAPI uses PostgreSQL and has no data or configuration PVC; its configuration is supplied through chart-generated ConfigMaps and Secrets. One LAPI replica remains a single point of failure. Database PVCs are node-local, so recovery still depends on healthy replicas and tested backups. CrowdSec's online community API is enabled and the agent downloads its collection from the CrowdSec Hub; Console enrollment and AppSec are not configured.
 
 No CrowdSec-specific network policies are included in this initial deployment. LAPI and the bouncer are ClusterIP services but remain reachable from cluster workloads unless existing cluster policies restrict them. Kubernetes API access is limited by the agent's Role. Add and test Cilium policies separately after verifying the required traffic paths.
 

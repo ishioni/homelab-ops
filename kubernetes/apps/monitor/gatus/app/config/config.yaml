@@ -42,7 +42,7 @@ endpoints:
         send-on-resolved: true
   - name: postgres-crowdsec
     group: Services
-    url: tcp://postgres-crowdsec-rw.database.svc.cluster.local:5432
+    url: tcp://postgres-crowdsec-rw.network.svc.cluster.local:5432
     interval: 1m
     conditions:
       - "[CONNECTED] == true"
