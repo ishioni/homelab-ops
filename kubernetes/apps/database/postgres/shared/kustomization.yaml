@@ -5,6 +5,4 @@ kind: Kustomization
 resources:
   - ./externalsecret.yaml
   - ./grafanadashboard.yaml
-  - ./objectstore.yaml
-  - ./podmonitor.yaml
   - ./prometheusrule.yaml
