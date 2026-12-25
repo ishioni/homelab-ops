@@ -1,0 +1,33 @@
+---
+# yaml-language-server: $schema=https://crd.movishell.pl/rbac.authorization.k8s.io/role_v1.json
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: lidarr-db-token
+  namespace: downloads
+rules:
+  - apiGroups: [""]
+    resources: [serviceaccounts/token]
+    resourceNames: [lidarr-db]
+    verbs: [create]
+---
+# yaml-language-server: $schema=https://crd.movishell.pl/rbac.authorization.k8s.io/rolebinding_v1.json
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: lidarr-db-token
+  namespace: downloads
+subjects:
+  - kind: ServiceAccount
+    name: external-secrets
+    namespace: security
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: lidarr-db-token
+---
+# yaml-language-server: $schema=https://crd.movishell.pl/core/v1/serviceaccount_v1.json
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: lidarr-db

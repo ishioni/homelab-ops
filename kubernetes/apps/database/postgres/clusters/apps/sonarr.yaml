@@ -1,0 +1,56 @@
+---
+# yaml-language-server: $schema=https://crd.movishell.pl/postgresql.cnpg.io/databaserole_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: sonarr
+spec:
+  cluster:
+    name: postgres-apps
+  name: sonarr
+  login: true
+  databaseRoleReclaimPolicy: retain
+  password:
+    mode: generate
+    secret: sonarr-password
+---
+# yaml-language-server: $schema=https://crd.movishell.pl/postgresql.cnpg.io/database_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: sonarr
+spec:
+  cluster:
+    name: postgres-apps
+  name: sonarr
+  owner: sonarr
+---
+# yaml-language-server: $schema=https://crd.movishell.pl/rbac.authorization.k8s.io/role_v1.json
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: sonarr-db-secret-reader
+  namespace: database
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["sonarr-password"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["authorization.k8s.io"]
+    resources: ["selfsubjectrulesreviews"]
+    verbs: ["create"]
+---
+# yaml-language-server: $schema=https://crd.movishell.pl/rbac.authorization.k8s.io/rolebinding_v1.json
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: sonarr-db-secret-reader
+  namespace: database
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: sonarr-db-secret-reader
+subjects:
+  - kind: ServiceAccount
+    name: sonarr-db
+    namespace: downloads
