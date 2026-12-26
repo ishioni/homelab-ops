@@ -13,10 +13,10 @@ spec:
     s3Credentials:
       accessKeyId:
         name: postgres-s3-${APP}
-        key: s3-access-key
+        key: S3_ACCESS_KEY
       secretAccessKey:
         name: postgres-s3-${APP}
-        key: s3-secret-key
+        key: S3_SECRET_KEY
     wal:
       compression: zstd
       maxParallel: 4
