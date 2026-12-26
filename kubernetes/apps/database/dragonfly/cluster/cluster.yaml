@@ -20,12 +20,12 @@ spec:
     - name: AWS_ACCESS_KEY_ID
       valueFrom:
         secretKeyRef:
-          key: AWS_ACCESS_KEY_ID
+          key: S3_ACCESS_KEY
           name: dragonfly-secret
     - name: AWS_SECRET_ACCESS_KEY
       valueFrom:
         secretKeyRef:
-          key: AWS_SECRET_ACCESS_KEY
+          key: S3_SECRET_KEY
           name: dragonfly-secret
   image: ghcr.io/dragonflydb/dragonfly:v2.2.1
   labels:
