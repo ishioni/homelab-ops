@@ -47,8 +47,10 @@ local function login(prefix, options)
   local command = prefix
     .. " login -method="
     .. shell_quote(method)
-    .. " role="
-    .. shell_quote(role)
+  if options.login_path ~= nil and options.login_path ~= "" then
+    command = command .. " -path=" .. shell_quote(options.login_path)
+  end
+  command = command .. " role=" .. shell_quote(role)
   local status
   if cmd.stream then
     status = cmd.stream(command)

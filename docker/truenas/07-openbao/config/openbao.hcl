@@ -61,6 +61,18 @@ initialize "policies" {
       }
     }
   }
+
+  request "openbao-admin" {
+    operation = "update"
+    path      = "sys/policies/acl/openbao-admin"
+    data = {
+      policy = {
+        eval_source = "file"
+        eval_type   = "string"
+        path        = "/openbao/config/policies/openbao-admin.hcl"
+      }
+    }
+  }
 }
 
 initialize "jwt-talos" {
@@ -96,6 +108,14 @@ initialize "jwt-talos" {
     }
   }
 
+  request "tune" {
+    operation = "update"
+    path      = "sys/auth/jwt-talos/tune"
+    data = {
+      listing_visibility = "hidden"
+    }
+  }
+
   request "role-external-secrets" {
     operation = "update"
     path      = "auth/jwt-talos/role/external-secrets"
@@ -110,9 +130,9 @@ initialize "jwt-talos" {
     }
   }
 
-  request "role-terraform" {
+  request "role-tofu-controller" {
     operation = "update"
-    path      = "auth/jwt-talos/role/terraform"
+    path      = "auth/jwt-talos/role/tofu-controller"
     data = {
       role_type       = "jwt"
       bound_audiences = ["openbao"]
@@ -125,19 +145,19 @@ initialize "jwt-talos" {
   }
 }
 
-initialize "oidc" {
+initialize "authentik" {
   request "mount" {
     operation = "update"
-    path      = "sys/auth/oidc"
+    path      = "sys/auth/Authentik"
     data = {
       type = "jwt"
-      path = "oidc"
+      path = "Authentik"
     }
   }
 
   request "config" {
     operation = "update"
-    path      = "auth/oidc/config"
+    path      = "auth/Authentik/config"
     data = {
       oidc_discovery_url = "https://auth.movishell.pl/application/o/openbao/"
       oidc_client_id = {
@@ -153,15 +173,24 @@ initialize "oidc" {
         require_present = true
       }
       skip_jwks_validation = true
+      default_role         = "admin"
+    }
+  }
+
+  request "tune" {
+    operation = "update"
+    path      = "sys/auth/Authentik/tune"
+    data = {
+      listing_visibility = "unauth"
     }
   }
 
   request "role-terraform" {
     operation = "update"
-    path      = "auth/oidc/role/terraform"
+    path      = "auth/Authentik/role/terraform"
     data = {
       role_type      = "oidc"
-      user_claim     = "sub"
+      user_claim     = "preferred_username"
       groups_claim   = "groups"
       oidc_scopes    = ["openid", "profile", "email"]
       bound_claims   = { groups = ["infrastructure"] }
@@ -170,7 +199,26 @@ initialize "oidc" {
       token_max_ttl  = "24h"
       allowed_redirect_uris = [
         "http://localhost:8250/oidc/callback",
-        "https://openbao.ishioni.casa/ui/vault/auth/oidc/oidc/callback"
+        "https://openbao.ishioni.casa/ui/vault/auth/Authentik/oidc/callback"
+      ]
+    }
+  }
+
+  request "role-admin" {
+    operation = "update"
+    path      = "auth/Authentik/role/admin"
+    data = {
+      role_type      = "oidc"
+      user_claim     = "preferred_username"
+      groups_claim   = "groups"
+      oidc_scopes    = ["openid", "profile", "email"]
+      bound_claims   = { groups = ["infrastructure"] }
+      token_policies = ["openbao-admin"]
+      token_ttl      = "8h"
+      token_max_ttl  = "24h"
+      allowed_redirect_uris = [
+        "http://localhost:8250/oidc/callback",
+        "https://openbao.ishioni.casa/ui/vault/auth/Authentik/oidc/callback"
       ]
     }
   }

@@ -11,6 +11,7 @@ _.openbao-env = {
   tools = true,
   redact = true,
   addr = "https://openbao.ishioni.casa",
+  # login_path = "Authentik", # optional non-default auth mount path
   # login_role = "terraform", # optional OIDC login when the token is missing
   vars = { AWS_ACCESS_KEY_ID = "bao://talos/rustfs/tofu-controller#S3_ACCESS_KEY", AWS_SECRET_ACCESS_KEY = { path = "talos/rustfs/tofu-controller", field = "S3_SECRET_KEY" } }
 }

@@ -108,8 +108,8 @@ and are unchanged here.
 
 ## Terraform provider
 
-`just openbao configure-eso` also writes the read-only `terraform` policy and the
-`jwt-talos/role/terraform` role. The role is bound to
+`configure-eso` also writes the read-only `terraform` policy and the
+`jwt-talos/role/tofu-controller` role. The role is bound to
 `system:serviceaccount:flux-system:tf-runner` with audience `openbao`, and the
 tofu-controller runner pods mount a projected ServiceAccount token at
 `/var/run/secrets/openbao/token`. A Terraform root can authenticate with:
@@ -122,20 +122,24 @@ provider "vault" {
     for_each = fileexists("/var/run/secrets/openbao/token") ? [1] : []
     content {
       mount = "jwt-talos"
-      role  = "terraform"
+      role  = "tofu-controller"
       jwt   = file("/var/run/secrets/openbao/token")
     }
   }
 }
 ```
 
-`configure-eso` also configures the `oidc` mount and `oidc/role/terraform`
-for local browser login through the Authentik OpenBao application. Locally the
-Vault provider reads the token cached by `bao login` in `~/.vault-token`;
-`terraform/.mise.toml` points `BAO_ADDR` and `VAULT_ADDR` at OpenBao and uses the
-`.mise/plugins/openbao-env` environment plugin for KV values. Its
-`login_role = "terraform"` triggers `bao login -method=oidc role=terraform` when
-no valid token is cached. The existing roots remain on the `onepassword` provider
+`configure-eso` also configures the `Authentik` mount (JWT/OIDC backend) with
+`admin` and `terraform` roles for local browser login through the Authentik
+OpenBao application. The login listing exposes only `Authentik`, uses `admin` as
+the default role for human UI access, and displays the Authentik
+`preferred_username` claim. Locally the Vault provider reads the token cached by
+`bao login` in `~/.vault-token`; `terraform/.mise.toml` points `BAO_ADDR` and
+`VAULT_ADDR` at OpenBao and uses the `.mise/plugins/openbao-env` environment
+plugin for KV values. Its `login_path = "Authentik"` and
+`login_role = "terraform"` trigger
+`bao login -method=oidc -path=Authentik role=terraform` when no valid token is
+cached. The existing roots remain on the `onepassword` provider
 until their inputs are migrated, so keep `tofu-op-secret` mounted in the runner
 pods and extend `docker/truenas/07-openbao/config/policies/terraform.hcl` as
 roots move.

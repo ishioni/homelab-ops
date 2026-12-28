@@ -63,8 +63,8 @@ if ! jq -e '(."jwt-talos/" == null) or (."jwt-talos/".type == "jwt")' <<<"${auth
   echo 'error: jwt-talos/ already exists and is not JWT auth' >&2
   exit 1
 fi
-if ! jq -e '(."oidc/" == null) or (."oidc/".type == "jwt")' <<<"${auth}" >/dev/null; then
-  echo 'error: oidc/ already exists and is not JWT auth' >&2
+if ! jq -e '(."Authentik/" == null) or (."Authentik/".type == "jwt")' <<<"${auth}" >/dev/null; then
+  echo 'error: Authentik/ already exists and is not JWT auth' >&2
   exit 1
 fi
 if ! jq -e 'has("secret/")' <<<"${mounts}" >/dev/null; then
@@ -73,35 +73,55 @@ fi
 if ! jq -e 'has("jwt-talos/")' <<<"${auth}" >/dev/null; then
   bao auth enable -path=jwt-talos jwt >/dev/null
 fi
-if ! jq -e 'has("oidc/")' <<<"${auth}" >/dev/null; then
-  bao auth enable -path=oidc jwt >/dev/null
+if ! jq -e 'has("Authentik/")' <<<"${auth}" >/dev/null; then
+  bao auth enable -path=Authentik jwt >/dev/null
 fi
 
 bao policy write external-secrets "${policy_dir}/external-secrets.hcl" >/dev/null
 bao policy write terraform "${policy_dir}/terraform.hcl" >/dev/null
+bao policy write openbao-admin "${policy_dir}/openbao-admin.hcl" >/dev/null
 bao write auth/jwt-talos/config \
   oidc_discovery_url="${issuer}" oidc_discovery_ca_pem="@${ca_file}" bound_issuer="${issuer}" >/dev/null
 bao write auth/jwt-talos/role/external-secrets \
   role_type=jwt bound_audiences=openbao bound_subject=system:serviceaccount:security:openbao-eso \
   user_claim=sub token_policies=external-secrets token_ttl=10m token_max_ttl=10m >/dev/null
-bao write auth/jwt-talos/role/terraform \
+bao delete auth/jwt-talos/role/terraform >/dev/null 2>&1 || true
+bao write auth/jwt-talos/role/tofu-controller \
   role_type=jwt bound_audiences=openbao bound_subject=system:serviceaccount:flux-system:tf-runner \
   user_claim=sub token_policies=terraform token_ttl=30m token_max_ttl=1h >/dev/null
-bao write auth/oidc/config \
+bao write auth/Authentik/config \
   oidc_discovery_url="${oidc_issuer}" oidc_client_id="${oidc_client_id}" \
-  oidc_client_secret="${oidc_client_secret}" >/dev/null
-bao write auth/oidc/role/terraform - >/dev/null <<'EOF'
+  oidc_client_secret="${oidc_client_secret}" default_role=admin >/dev/null
+bao auth tune -listing-visibility=unauth Authentik/ >/dev/null
+bao auth tune -listing-visibility=hidden jwt-talos/ >/dev/null
+bao write auth/Authentik/role/terraform - >/dev/null <<'EOF'
 {
   "role_type": "oidc",
-  "user_claim": "sub",
+  "user_claim": "preferred_username",
   "groups_claim": "groups",
   "oidc_scopes": ["openid", "profile", "email"],
   "bound_claims": {"groups": ["infrastructure"]},
   "allowed_redirect_uris": [
     "http://localhost:8250/oidc/callback",
-    "https://openbao.ishioni.casa/ui/vault/auth/oidc/oidc/callback"
+    "https://openbao.ishioni.casa/ui/vault/auth/Authentik/oidc/callback"
   ],
   "token_policies": ["terraform"],
+  "token_ttl": "8h",
+  "token_max_ttl": "24h"
+}
+EOF
+bao write auth/Authentik/role/admin - >/dev/null <<'EOF'
+{
+  "role_type": "oidc",
+  "user_claim": "preferred_username",
+  "groups_claim": "groups",
+  "oidc_scopes": ["openid", "profile", "email"],
+  "bound_claims": {"groups": ["infrastructure"]},
+  "allowed_redirect_uris": [
+    "http://localhost:8250/oidc/callback",
+    "https://openbao.ishioni.casa/ui/vault/auth/Authentik/oidc/callback"
+  ],
+  "token_policies": ["openbao-admin"],
   "token_ttl": "8h",
   "token_max_ttl": "24h"
 }
