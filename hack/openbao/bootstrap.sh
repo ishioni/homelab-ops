@@ -46,11 +46,15 @@ if ! jq -e 'has("jwt-talos/")' <<<"${auth}" >/dev/null; then
 fi
 
 bao policy write external-secrets "${script_dir}/policies/external-secrets.hcl" >/dev/null
+bao policy write terraform "${script_dir}/policies/terraform.hcl" >/dev/null
 bao write auth/jwt-talos/config \
   oidc_discovery_url="${issuer}" oidc_discovery_ca_pem="@${ca_file}" bound_issuer="${issuer}" >/dev/null
 bao write auth/jwt-talos/role/external-secrets \
   role_type=jwt bound_audiences=openbao bound_subject=system:serviceaccount:security:openbao-eso \
   user_claim=sub token_policies=external-secrets token_ttl=10m token_max_ttl=10m >/dev/null
+bao write auth/jwt-talos/role/terraform \
+  role_type=jwt bound_audiences=openbao bound_subject=system:serviceaccount:flux-system:tf-runner \
+  user_claim=sub token_policies=terraform token_ttl=30m token_max_ttl=1h >/dev/null
 
 # Create only on first run; never overwrite existing KV data on a failed read.
 if ! status="$(bao kv get -mount=secret -field=status bootstrap/canary)"; then

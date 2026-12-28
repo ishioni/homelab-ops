@@ -105,3 +105,32 @@ ESO postsync stage in `bootstrap/helmfile/apps.yaml` to apply the same identity,
 RBAC (including discovery) and store manifests and wait for readiness; a Flux-only store cannot
 bootstrap Flux itself. Terraform and Talos provisioning are separate consumers
 and are unchanged here.
+
+## Terraform provider
+
+`just openbao configure-eso` also writes the read-only `terraform` policy and the
+`jwt-talos/role/terraform` role. The role is bound to
+`system:serviceaccount:flux-system:tf-runner` with audience `openbao`, and the
+tofu-controller runner pods mount a projected ServiceAccount token at
+`/var/run/secrets/openbao/token`. A Terraform root can authenticate with:
+
+```hcl
+provider "vault" {
+  address = "https://openbao.ishioni.casa"
+
+  dynamic "auth_login_jwt" {
+    for_each = fileexists("/var/run/secrets/openbao/token") ? [1] : []
+    content {
+      mount = "jwt-talos"
+      role  = "terraform"
+      jwt   = file("/var/run/secrets/openbao/token")
+    }
+  }
+}
+```
+
+Locally, `bao login` caches a token in `~/.vault-token`, which the Vault provider
+reads automatically; `terraform/.mise.toml` points `BAO_ADDR` and `VAULT_ADDR` at
+OpenBao. The existing roots remain on the `onepassword` provider until their
+inputs are migrated, so keep `tofu-op-secret` mounted in the runner pods and
+extend `hack/openbao/policies/terraform.hcl` as roots move.

@@ -6,6 +6,7 @@ metadata:
   name: authentik
 spec:
   interval: 30m
+  serviceAccountName: tf-runner
   backendConfig:
     customConfiguration: |
       backend "s3" {
@@ -33,3 +34,16 @@ spec:
             name: tofu-op-secret
         - secretRef:
             name: tofu-s3-secret
+      volumeMounts:
+        - name: openbao-token
+          mountPath: /var/run/secrets/openbao
+          readOnly: true
+      volumes:
+        - name: openbao-token
+          projected:
+            defaultMode: 0400
+            sources:
+              - serviceAccountToken:
+                  audience: openbao
+                  expirationSeconds: 600
+                  path: token

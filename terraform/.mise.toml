@@ -1,4 +1,6 @@
 [env]
+BAO_ADDR = "https://openbao.ishioni.casa"
+VAULT_ADDR = "https://openbao.ishioni.casa"
 AWS_S3_ENDPOINT = "https://rs3.ishioni.casa"
 AWS_REGION = "eu-central-1"
 _.1password-env = {

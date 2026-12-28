@@ -2,7 +2,7 @@ set default-list
 
 bao_token_ref := 'op://Homelab/Openbao/ROOT_TOKEN'
 
-[doc('Configure the persistent TrueNAS OpenBao trust for ESO (admin workstation only)')]
+[doc('Configure persistent TrueNAS OpenBao trust for ESO and OpenTofu (admin workstation only)')]
 configure-eso:
     @BAO_TOKEN='{{ bao_token_ref }}' op run -- bash "{{ source_directory() }}/bootstrap.sh"
 

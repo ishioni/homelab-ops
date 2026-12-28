@@ -62,11 +62,13 @@ The recipe loads the admin token from `op://Homelab/Openbao/ROOT_TOKEN` through
 `op run`; no manual `BAO_TOKEN` export is needed. `BAO_ADDR` defaults to
 `https://openbao.ishioni.casa`.
 
-Use the recipe for KV v2 at `secret/`, the read-only `external-secrets` policy,
-JWT verification and the `external-secrets` role. ESO presents a token for
-`system:serviceaccount:security:openbao-eso` with audience `openbao`.
-[The Kubernetes runbook](../../../kubernetes/apps/security/openbao/README.md)
-covers issuer discovery, rebuilds and the end-to-end canary.
+Use the recipe for KV v2 at `secret/`, the read-only `external-secrets` and
+`terraform` policies, JWT verification and the ESO and Terraform runner roles.
+ESO presents a token for `system:serviceaccount:security:openbao-eso` with
+audience `openbao`; the OpenTofu runner presents a projected token for
+`system:serviceaccount:flux-system:tf-runner`. [The Kubernetes runbook](../../../kubernetes/apps/security/openbao/README.md)
+covers issuer discovery, rebuilds, the Terraform provider setup and the
+end-to-end canary.
 
 Verify `kubectl get clustersecretstore openbao` reports `Ready=True`. Populate
 and verify a secret at `secret/` before switching its ExternalSecret to the
