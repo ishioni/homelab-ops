@@ -21,3 +21,118 @@ seal "static" {
   # IDs permanently identify key material. On rotation, move the old ID and
   # key to previous_key_id/previous_key; give the new current key a fresh ID.
 }
+
+# First-boot state only. Subsequent changes belong through the API or a
+# management root; OpenBao does not re-run these stanzas on an existing store.
+initialize "storage" {
+  request "mount-secret" {
+    operation = "update"
+    path      = "sys/mounts/secret"
+    data = {
+      type = "kv"
+      options = {
+        version = "2"
+      }
+    }
+  }
+}
+
+initialize "policies" {
+  request "external-secrets" {
+    operation = "update"
+    path      = "sys/policies/acl/external-secrets"
+    data = {
+      policy = {
+        eval_source = "file"
+        eval_type   = "string"
+        path        = "/openbao/config/policies/external-secrets.hcl"
+      }
+    }
+  }
+
+  request "terraform" {
+    operation = "update"
+    path      = "sys/policies/acl/terraform"
+    data = {
+      policy = {
+        eval_source = "file"
+        eval_type   = "string"
+        path        = "/openbao/config/policies/terraform.hcl"
+      }
+    }
+  }
+}
+
+initialize "jwt-talos" {
+  request "mount" {
+    operation = "update"
+    path      = "sys/auth/jwt-talos"
+    data = {
+      type = "jwt"
+      path = "jwt-talos"
+    }
+  }
+
+  request "config" {
+    operation = "update"
+    path      = "auth/jwt-talos/config"
+    data = {
+      oidc_discovery_url = "https://talos-api.ishioni.casa:6443"
+      bound_issuer       = "https://talos-api.ishioni.casa:6443"
+      oidc_discovery_ca_pem = {
+        eval_source = "template"
+        eval_type   = "string"
+        template    = "{{ .ca | decode_base64 }}"
+        data = {
+          ca = {
+            eval_source     = "env"
+            eval_type       = "string"
+            env_var         = "OPENBAO_TALOS_API_CA_B64"
+            require_present = true
+          }
+        }
+      }
+      skip_jwks_validation = true
+    }
+  }
+
+  request "role-external-secrets" {
+    operation = "update"
+    path      = "auth/jwt-talos/role/external-secrets"
+    data = {
+      role_type       = "jwt"
+      bound_audiences = ["openbao"]
+      bound_subject   = "system:serviceaccount:security:openbao-eso"
+      user_claim      = "sub"
+      token_policies  = ["external-secrets"]
+      token_ttl       = "10m"
+      token_max_ttl   = "10m"
+    }
+  }
+
+  request "role-terraform" {
+    operation = "update"
+    path      = "auth/jwt-talos/role/terraform"
+    data = {
+      role_type       = "jwt"
+      bound_audiences = ["openbao"]
+      bound_subject   = "system:serviceaccount:flux-system:tf-runner"
+      user_claim      = "sub"
+      token_policies  = ["terraform"]
+      token_ttl       = "30m"
+      token_max_ttl   = "1h"
+    }
+  }
+}
+
+initialize "canary" {
+  request "seed" {
+    operation = "update"
+    path      = "secret/data/bootstrap/canary"
+    data = {
+      data = {
+        status = "ok"
+      }
+    }
+  }
+}

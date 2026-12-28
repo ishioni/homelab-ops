@@ -5,13 +5,35 @@ set -euo pipefail
 export BAO_ADDR="${BAO_ADDR:-https://openbao.ishioni.casa}"
 readonly issuer='https://talos-api.ishioni.casa:6443'
 readonly script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+readonly policy_dir="${script_dir}/../../docker/truenas/07-openbao/config/policies"
 
 # Use the trusted kubeconfig only to obtain the API CA. Probe both discovery
 # endpoints anonymously, as the TrueNAS server will, before changing OpenBao.
+# Talos can publish the same CA twice; OpenSSL rejects duplicate certs in a
+# single CA bundle, so collapse identical PEM blocks before using them.
 ca_file="$(mktemp)"
 trap 'rm -f "${ca_file}"' EXIT
 kubectl --server="${issuer}" -n kube-system get configmap kube-root-ca.crt \
-  -o jsonpath='{.data.ca\.crt}' >"${ca_file}"
+  -o jsonpath='{.data.ca\.crt}' | awk '
+    /-----BEGIN CERTIFICATE-----/ {
+      cert = $0 "\n"
+      inside = 1
+      next
+    }
+    inside {
+      cert = cert $0 "\n"
+      if ($0 ~ /-----END CERTIFICATE-----/) {
+        if (!seen[cert]++) {
+          printf "%s", cert
+        }
+        inside = 0
+      }
+    }
+  ' >"${ca_file}"
+if [[ "$(grep -c -- '-----BEGIN CERTIFICATE-----' "${ca_file}")" -eq 0 ]]; then
+  echo 'error: kube-root-ca.crt did not contain a CA certificate' >&2
+  exit 1
+fi
 jwks_uri="${issuer}/openid/v1/jwks"
 curl_args=(-qfsS --max-time 15 --cacert "${ca_file}")
 if ! discovery="$(curl "${curl_args[@]}" "${issuer}/.well-known/openid-configuration")"; then
@@ -45,12 +67,16 @@ if ! jq -e 'has("jwt-talos/")' <<<"${auth}" >/dev/null; then
   bao auth enable -path=jwt-talos jwt >/dev/null
 fi
 
-bao policy write external-secrets "${script_dir}/policies/external-secrets.hcl" >/dev/null
+bao policy write external-secrets "${policy_dir}/external-secrets.hcl" >/dev/null
+bao policy write terraform "${policy_dir}/terraform.hcl" >/dev/null
 bao write auth/jwt-talos/config \
   oidc_discovery_url="${issuer}" oidc_discovery_ca_pem="@${ca_file}" bound_issuer="${issuer}" >/dev/null
 bao write auth/jwt-talos/role/external-secrets \
   role_type=jwt bound_audiences=openbao bound_subject=system:serviceaccount:security:openbao-eso \
   user_claim=sub token_policies=external-secrets token_ttl=10m token_max_ttl=10m >/dev/null
+bao write auth/jwt-talos/role/terraform \
+  role_type=jwt bound_audiences=openbao bound_subject=system:serviceaccount:flux-system:tf-runner \
+  user_claim=sub token_policies=terraform token_ttl=30m token_max_ttl=1h >/dev/null
 
 # Create only on first run; never overwrite existing KV data on a failed read.
 if ! status="$(bao kv get -mount=secret -field=status bootstrap/canary)"; then
