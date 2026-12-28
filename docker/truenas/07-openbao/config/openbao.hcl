@@ -145,19 +145,19 @@ initialize "jwt-talos" {
   }
 }
 
-initialize "oidc" {
+initialize "authentik" {
   request "mount" {
     operation = "update"
-    path      = "sys/auth/oidc"
+    path      = "sys/auth/Authentik"
     data = {
       type = "jwt"
-      path = "oidc"
+      path = "Authentik"
     }
   }
 
   request "config" {
     operation = "update"
-    path      = "auth/oidc/config"
+    path      = "auth/Authentik/config"
     data = {
       oidc_discovery_url = "https://auth.movishell.pl/application/o/openbao/"
       oidc_client_id = {
@@ -179,7 +179,7 @@ initialize "oidc" {
 
   request "tune" {
     operation = "update"
-    path      = "sys/auth/oidc/tune"
+    path      = "sys/auth/Authentik/tune"
     data = {
       listing_visibility = "unauth"
     }
@@ -187,7 +187,7 @@ initialize "oidc" {
 
   request "role-terraform" {
     operation = "update"
-    path      = "auth/oidc/role/terraform"
+    path      = "auth/Authentik/role/terraform"
     data = {
       role_type      = "oidc"
       user_claim     = "preferred_username"
@@ -199,14 +199,14 @@ initialize "oidc" {
       token_max_ttl  = "24h"
       allowed_redirect_uris = [
         "http://localhost:8250/oidc/callback",
-        "https://openbao.ishioni.casa/ui/vault/auth/oidc/oidc/callback"
+        "https://openbao.ishioni.casa/ui/vault/auth/Authentik/oidc/callback"
       ]
     }
   }
 
   request "role-admin" {
     operation = "update"
-    path      = "auth/oidc/role/admin"
+    path      = "auth/Authentik/role/admin"
     data = {
       role_type      = "oidc"
       user_claim     = "preferred_username"
@@ -218,7 +218,7 @@ initialize "oidc" {
       token_max_ttl  = "24h"
       allowed_redirect_uris = [
         "http://localhost:8250/oidc/callback",
-        "https://openbao.ishioni.casa/ui/vault/auth/oidc/oidc/callback"
+        "https://openbao.ishioni.casa/ui/vault/auth/Authentik/oidc/callback"
       ]
     }
   }

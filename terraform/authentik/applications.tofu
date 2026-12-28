@@ -350,7 +350,7 @@ module "oauth2-openbao" {
   client_secret      = module.secret_openbao.fields["OIDC_CLIENT_SECRET"]
   redirect_uris = [
     "http://localhost:8250/oidc/callback",
-    "https://openbao.ishioni.casa/ui/vault/auth/oidc/oidc/callback",
+    "https://openbao.ishioni.casa/ui/vault/auth/Authentik/oidc/callback",
   ]
 }
 

@@ -19,8 +19,8 @@ no NAS port is published.
    `openbao.ishioni.casa`. Prepare `${DATA_PATH}/data/raft` on the NAS and
    ensure the container's `openbao` user can write there after privilege drop.
 2. Deploy the stack with doco-cd. On a fresh store, the `initialize` stanzas in
-   `config/openbao.hcl` create the KV v2 mount, policies, `jwt-talos` and `oidc`
-   mounts and roles, and the canary automatically. Do not run `bao operator init`;
+   `config/openbao.hcl` create the KV v2 mount, policies, `jwt-talos` and
+   `Authentik` mounts and roles, and the canary automatically. Do not run `bao operator init`;
    if the state is unexpected, stop and check the dataset rather than
    initializing as a fix for missing data or a failed restore.
 3. From a trusted TrueNAS shell, verify the initialized store:
@@ -60,7 +60,9 @@ The recipe loads the admin token from `op://Homelab/Openbao/ROOT_TOKEN` through
 `op://Homelab/openbao/OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET`. `BAO_ADDR`
 defaults to `https://openbao.ishioni.casa`. A fresh store initialized from
 `openbao.hcl` already has this state; run the recipe only if you have an admin
-token.
+token. If the store still has the older `oidc/` auth mount, move it once before
+rerunning the recipe: `bao auth move oidc/ Authentik/` (this revokes existing
+OIDC tokens).
 
 Use the recipe for KV v2 at `secret/`, the `external-secrets`, `terraform` and
 `openbao-admin` policies, JWT verification and the ESO, Terraform runner and
@@ -70,8 +72,8 @@ runner presents a projected token for `system:serviceaccount:flux-system:tf-runn
 local users authenticate through `https://auth.movishell.pl/application/o/openbao/`.
 The UI defaults to the `admin` role; local Terraform uses the `terraform` role.
 `jwt-talos` roles are `external-secrets` for ESO and `tofu-controller` for the
-OpenTofu runner; `oidc` roles are `admin` (Authentik `infrastructure` group) and
-`terraform`.
+OpenTofu runner; `Authentik` roles are `admin` (Authentik `infrastructure` group)
+and `terraform`.
 The Authentik OpenBao application is defined in
 `terraform/authentik/applications.tofu`; apply it before running the recipe so
 OIDC discovery and login succeed. [The Kubernetes runbook](../../../kubernetes/apps/security/openbao/README.md)
