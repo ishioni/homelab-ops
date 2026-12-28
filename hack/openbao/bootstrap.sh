@@ -89,11 +89,13 @@ bao write auth/jwt-talos/role/terraform \
   user_claim=sub token_policies=terraform token_ttl=30m token_max_ttl=1h >/dev/null
 bao write auth/oidc/config \
   oidc_discovery_url="${oidc_issuer}" oidc_client_id="${oidc_client_id}" \
-  oidc_client_secret="${oidc_client_secret}" >/dev/null
+  oidc_client_secret="${oidc_client_secret}" default_role=terraform >/dev/null
+bao auth tune -listing-visibility=unauth oidc/ >/dev/null
+bao auth tune -listing-visibility=hidden jwt-talos/ >/dev/null
 bao write auth/oidc/role/terraform - >/dev/null <<'EOF'
 {
   "role_type": "oidc",
-  "user_claim": "sub",
+  "user_claim": "preferred_username",
   "groups_claim": "groups",
   "oidc_scopes": ["openid", "profile", "email"],
   "bound_claims": {"groups": ["infrastructure"]},

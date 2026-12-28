@@ -130,7 +130,9 @@ provider "vault" {
 ```
 
 `configure-eso` also configures the `oidc` mount and `oidc/role/terraform`
-for local browser login through the Authentik OpenBao application. Locally the
+for local browser login through the Authentik OpenBao application. The login
+listing exposes only `oidc`, uses `terraform` as the default role, and displays
+the Authentik `preferred_username` claim. Locally the
 Vault provider reads the token cached by `bao login` in `~/.vault-token`;
 `terraform/.mise.toml` points `BAO_ADDR` and `VAULT_ADDR` at OpenBao and uses the
 `.mise/plugins/openbao-env` environment plugin for KV values. Its

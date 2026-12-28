@@ -96,6 +96,14 @@ initialize "jwt-talos" {
     }
   }
 
+  request "tune" {
+    operation = "update"
+    path      = "sys/auth/jwt-talos/tune"
+    data = {
+      listing_visibility = "hidden"
+    }
+  }
+
   request "role-external-secrets" {
     operation = "update"
     path      = "auth/jwt-talos/role/external-secrets"
@@ -153,6 +161,15 @@ initialize "oidc" {
         require_present = true
       }
       skip_jwks_validation = true
+      default_role         = "terraform"
+    }
+  }
+
+  request "tune" {
+    operation = "update"
+    path      = "sys/auth/oidc/tune"
+    data = {
+      listing_visibility = "unauth"
     }
   }
 
@@ -161,7 +178,7 @@ initialize "oidc" {
     path      = "auth/oidc/role/terraform"
     data = {
       role_type      = "oidc"
-      user_claim     = "sub"
+      user_claim     = "preferred_username"
       groups_claim   = "groups"
       oidc_scopes    = ["openid", "profile", "email"]
       bound_claims   = { groups = ["infrastructure"] }
