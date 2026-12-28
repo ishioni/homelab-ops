@@ -6,16 +6,13 @@ set quiet
 set script-interpreter := ['bash', '-euo', 'pipefail']
 set shell := ['bash', '-euo', 'pipefail', '-c']
 
-[group: 'bootstrap']
+[group('bootstrap')]
 mod bootstrap "bootstrap"
 
-[group: 'k8s']
+[group('k8s')]
 mod kube "kubernetes"
 
-[group: 'openbao']
-mod openbao "hack/openbao"
-
-[group: 'talos']
+[group('talos')]
 mod talos "talos"
 
 [private]

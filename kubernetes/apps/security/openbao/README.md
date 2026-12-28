@@ -12,41 +12,25 @@ switched by installing it.
    (on a fresh rebuild, `just bootstrap cluster` already uses it). The template
    sets `--service-account-jwks-uri` so discovery advertises the stable issuer
    hostname instead of each API server's internal node IP. Wait for Flux
-   to **create the discovery binding**, not for the OpenBao store or canary to
-   become Ready: first-time login depends on the next step.
+   to **create the discovery binding**; the store and canary become Ready once
+   the binding exists and OpenBao can reach the issuer.
 
    ```sh
    kubectl wait --for=create clusterrolebinding/openbao-oidc-discovery --timeout=5m
    ```
 
-3. On a trusted workstation with the cluster kubeconfig and the `kubectl`, `curl`,
-   `jq`, `bao` and `op` CLIs, ensure 1Password CLI is authorized to read
-   `op://Homelab/Openbao/ROOT_TOKEN`. The recipe resolves that reference through
-   `op run` and exposes it as `BAO_TOKEN` only to the bootstrap process; no manual
-   `BAO_TOKEN` export is needed. The recipe defaults to
-   `BAO_ADDR=https://openbao.ishioni.casa`. Both the workstation and the running
-   OpenBao container must be able to reach `https://talos-api.ishioni.casa:6443`.
-   Run:
+   Both the workstation and the running OpenBao container must be able to reach
+   `https://talos-api.ishioni.casa:6443`.
 
-   ```sh
-   just openbao configure-eso
-   ```
-
-   The recipe reads the **public API CA** from `kube-system/kube-root-ca.crt`,
-   checks the issuer metadata and JWKS without credentials, and configures
-   `jwt-talos/` to discover signing keys over CA-verified HTTPS. It does not
-   read the service-account signing key; its only 1Password access is the OpenBao
-   root token for the bootstrap process. If you already ran the pinned-key
-   version, rerun this recipe after discovery is available: it updates the same
-   auth mount in place without recreating the store or KV data.
-
-   It also ensures KV v2 at `secret/`, writes the `external-secrets` policy and
-   role, and seeds
-   `secret/bootstrap/canary` with `status=ok`. An incompatible existing mount
-   or unexpected canary value is an error, not overwritten. Keep admin credentials
-   outside Kubernetes. If you retire the initial root token, update the
-   `op://Homelab/Openbao/ROOT_TOKEN` reference to a replacement admin token before
-   running the recipe again.
+3. No workstation configuration step is required. The KV v2 mount at `secret/`,
+   the `external-secrets`, `terraform` and `openbao-admin` policies, the
+   `jwt-talos` and `Authentik` auth mounts and roles, and
+   `secret/bootstrap/canary` are first-boot state in
+   `docker/truenas/07-openbao/config/openbao.hcl`. The `initialize` stanzas run
+   only on a fresh store; later edits to that file or its policies do not update
+   an existing store. Apply such changes deliberately with an admin token, and
+   never reinitialize the store as a repair. Keep admin credentials outside
+   Kubernetes.
 
 ## How a rebuilt cluster logs in
 
@@ -68,8 +52,9 @@ Talos bootstrap initializes OpenBao or requires a Bao admin token.
 - A rebuild can change the ServiceAccount UID or signing key without requiring
   changes on TrueNAS: the role matches namespace and name, and discovery supplies
   the public keys. The issuer URL and trusted API CA must stay the same. If the CA
-  changes, rerun `just openbao configure-eso`; if the issuer changes, also update
-  the issuer in the script before rerunning it.
+  changes, update `oidc_discovery_ca_pem` on `auth/jwt-talos/config` and the
+  matching 1Password item; if the issuer changes, also update
+  `oidc_discovery_url` and `bound_issuer` there.
 
 Flux checks both the store and `security/openbao-canary`. The canary exercises
 an actual authenticated KV read of `bootstrap/canary`; its synced Secret should
@@ -108,7 +93,7 @@ and are unchanged here.
 
 ## Terraform provider
 
-`configure-eso` also writes the read-only `terraform` policy and the
+First-boot `initialize` also writes the read-only `terraform` policy and the
 `jwt-talos/role/tofu-controller` role. The role is bound to
 `system:serviceaccount:flux-system:tf-runner` with audience `openbao`, and the
 tofu-controller runner pods mount a projected ServiceAccount token at
@@ -129,8 +114,8 @@ provider "vault" {
 }
 ```
 
-`configure-eso` also configures the `Authentik` mount (JWT/OIDC backend) with
-`admin` and `terraform` roles for local browser login through the Authentik
+First-boot `initialize` also configures the `Authentik` mount (JWT/OIDC backend)
+with `admin` and `terraform` roles for local browser login through the Authentik
 OpenBao application. The login listing exposes only `Authentik`, uses `admin` as
 the default role for human UI access, and displays the Authentik
 `preferred_username` claim. Locally the Vault provider reads the token cached by
