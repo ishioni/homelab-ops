@@ -1,5 +1,6 @@
 ---
 external_secrets:
   OPENBAO_STATIC_SEAL_KEY: op://Homelab/openbao/UNSEAL_KEY
+  OPENBAO_TALOS_API_CA_B64: op://Homelab/talos/CLUSTER_CA_CRT
 compose_files:
   - docker-compose.yml

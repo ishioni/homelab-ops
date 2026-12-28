@@ -11,3 +11,13 @@ _.1password-env = {
     OP_SERVICE_ACCOUNT_TOKEN = "op://Homelab/op-connect/ESO_TOKEN"
   }
 }
+_.openbao-env = {
+  tools = true,
+  redact = true,
+  optional = true,
+  addr = "https://openbao.ishioni.casa",
+  vars = {
+    AWS_ACCESS_KEY_ID = "bao://talos/rustfs/tofu-controller#S3_ACCESS_KEY",
+    AWS_SECRET_ACCESS_KEY = "bao://talos/rustfs/tofu-controller#S3_SECRET_KEY"
+  }
+}

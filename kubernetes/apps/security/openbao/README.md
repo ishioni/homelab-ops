@@ -129,8 +129,12 @@ provider "vault" {
 }
 ```
 
-Locally, `bao login` caches a token in `~/.vault-token`, which the Vault provider
-reads automatically; `terraform/.mise.toml` points `BAO_ADDR` and `VAULT_ADDR` at
-OpenBao. The existing roots remain on the `onepassword` provider until their
-inputs are migrated, so keep `tofu-op-secret` mounted in the runner pods and
-extend `hack/openbao/policies/terraform.hcl` as roots move.
+Locally, the Vault provider reads the token cached by `bao login` in
+`~/.vault-token`; `terraform/.mise.toml` points `BAO_ADDR` and `VAULT_ADDR` at
+OpenBao and uses the `.mise/plugins/openbao-env` environment plugin for KV
+values. The plugin falls back to the existing 1Password values while no OpenBao
+token is available; once OIDC is configured, set `login_role = "terraform"` in
+`_.openbao-env` to allow lazy browser login. The existing roots remain on the
+`onepassword` provider until their inputs are migrated, so keep `tofu-op-secret`
+mounted in the runner pods and extend
+`docker/truenas/07-openbao/config/policies/terraform.hcl` as roots move.

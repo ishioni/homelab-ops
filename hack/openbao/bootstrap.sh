@@ -5,6 +5,7 @@ set -euo pipefail
 export BAO_ADDR="${BAO_ADDR:-https://openbao.ishioni.casa}"
 readonly issuer='https://talos-api.ishioni.casa:6443'
 readonly script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+readonly policy_dir="${script_dir}/../../docker/truenas/07-openbao/config/policies"
 
 # Use the trusted kubeconfig only to obtain the API CA. Probe both discovery
 # endpoints anonymously, as the TrueNAS server will, before changing OpenBao.
@@ -45,8 +46,8 @@ if ! jq -e 'has("jwt-talos/")' <<<"${auth}" >/dev/null; then
   bao auth enable -path=jwt-talos jwt >/dev/null
 fi
 
-bao policy write external-secrets "${script_dir}/policies/external-secrets.hcl" >/dev/null
-bao policy write terraform "${script_dir}/policies/terraform.hcl" >/dev/null
+bao policy write external-secrets "${policy_dir}/external-secrets.hcl" >/dev/null
+bao policy write terraform "${policy_dir}/terraform.hcl" >/dev/null
 bao write auth/jwt-talos/config \
   oidc_discovery_url="${issuer}" oidc_discovery_ca_pem="@${ca_file}" bound_issuer="${issuer}" >/dev/null
 bao write auth/jwt-talos/role/external-secrets \

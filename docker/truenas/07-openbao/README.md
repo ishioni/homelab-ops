@@ -1,43 +1,37 @@
 # OpenBao on TrueNAS
 
-OpenBao runs as a single Raft node with `config/openbao.hcl`, a static seal key,
-and `${DATA_PATH}/data` mounted at `/openbao/file`. Traefik routes HTTPS over
-the shared `apps` network; no NAS port is published.
+OpenBao runs as a single Raft node with `config/openbao.hcl` and its first-boot
+policies under `config/policies/`, a static seal key, and `${DATA_PATH}/data`
+mounted at `/openbao/file`. Traefik routes HTTPS over the shared `apps` network;
+no NAS port is published.
 
 ## First deployment
 
 1. In 1Password, create `op://Homelab/openbao/UNSEAL_KEY` with a random 32-byte
    key (`openssl rand -hex 32`). Keep a secure backup independent of the Raft
-   data. Only this discovered stack's `.doco-cd.yaml` maps the field to
-   `OPENBAO_STATIC_SEAL_KEY`. Set the stack's `DATA_PATH` to the intended
-   persistent dataset path, `APP_PORT` to `8200` and `HOST` to
-   `openbao.ishioni.casa`. Prepare `${DATA_PATH}/data/raft` on the NAS and
-   ensure the container's `openbao` user can write there after privilege drop.
-2. Deploy the stack with doco-cd when you are ready to initialize it. The API
-   is reachable immediately via the private Traefik route and directly from
-   containers on `apps`. Until initialized, any client that can reach it can
-   claim the store. From a trusted TrueNAS shell, check its state:
+   data. This stack's `.doco-cd.yaml` maps it to `OPENBAO_STATIC_SEAL_KEY` and
+   maps `op://Homelab/talos/CLUSTER_CA_CRT` (the `KubeAPIServerCAConfig` CA,
+   base64-encoded) to `OPENBAO_TALOS_API_CA_B64` for `jwt-talos` discovery.
+   Set the stack's `DATA_PATH` to the intended persistent dataset path,
+   `APP_PORT` to `8200` and `HOST` to `openbao.ishioni.casa`. Prepare
+   `${DATA_PATH}/data/raft` on the NAS and ensure the container's `openbao` user
+   can write there after privilege drop.
+2. Deploy the stack with doco-cd. On a fresh store, the `initialize` stanzas in
+   `config/openbao.hcl` create the KV v2 mount, policies, `jwt-talos` mount and
+   roles, and the canary automatically. Do not run `bao operator init`; if the
+   state is unexpected, stop and check the dataset rather than initializing as a
+   fix for missing data or a failed restore.
+3. From a trusted TrueNAS shell, verify the initialized store:
 
    ```sh
-
    docker exec openbao bao status
    ```
 
-   For a **new, empty** store expect `Initialized: false`
-   (status exits 2 while sealed). If the state is unexpected, stop and check the
-   dataset; never initialize as a fix for missing data or a failed restore.
-
-3. Initialize **once**, in a private, non-recorded terminal:
-
-   ```sh
-   docker exec openbao bao operator init -recovery-shares=5 -recovery-threshold=3
-   docker exec openbao bao status
-   ```
-
-   Secure the five recovery shares and initial root token outside Git, separate
-   from the static seal key. Recovery shares do **not** replace a lost seal
-   key. Proceed only after custody is confirmed and status reports seal type
-   `static`, `Initialized: true`, and `Sealed: false`.
+   Expect `Initialized: true`, `Sealed: false`, and seal type `static`.
+   Self-initialization revokes its internal root token and does not create
+   recovery keys. An existing store keeps its prior root token in 1Password; for
+   a fresh store, plan a human admin auth method before relying on operator
+   access.
 
 4. From an allowed workstation, verify the initialized store over HTTPS:
 
@@ -51,8 +45,9 @@ the shared `apps` network; no NAS port is published.
 First apply the Talos API discovery configuration on all control-plane nodes and
 wait for Flux to create `clusterrolebinding/openbao-oidc-discovery`. The OpenBao
 container must be able to reach `https://talos-api.ishioni.casa:6443`.
-From the repository root on a trusted workstation with the Talos cluster's
-kubeconfig and an authorized `op` CLI, run:
+For a store initialized before self-init was added, from the repository root on
+a trusted workstation with the Talos cluster's kubeconfig and an authorized
+`op` CLI, run:
 
 ```sh
 just openbao configure-eso
@@ -60,7 +55,8 @@ just openbao configure-eso
 
 The recipe loads the admin token from `op://Homelab/Openbao/ROOT_TOKEN` through
 `op run`; no manual `BAO_TOKEN` export is needed. `BAO_ADDR` defaults to
-`https://openbao.ishioni.casa`.
+`https://openbao.ishioni.casa`. A fresh store initialized from `openbao.hcl`
+already has this state; run the recipe only if you have an admin token.
 
 Use the recipe for KV v2 at `secret/`, the read-only `external-secrets` and
 `terraform` policies, JWT verification and the ESO and Terraform runner roles.

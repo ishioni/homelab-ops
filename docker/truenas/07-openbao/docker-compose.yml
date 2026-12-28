@@ -13,6 +13,7 @@ services:
       TZ: Europe/Warsaw
       BAO_ADDR: http://127.0.0.1:8200
       OPENBAO_STATIC_SEAL_KEY: ${OPENBAO_STATIC_SEAL_KEY:?set OPENBAO_STATIC_SEAL_KEY}
+      OPENBAO_TALOS_API_CA_B64: ${OPENBAO_TALOS_API_CA_B64:?set OPENBAO_TALOS_API_CA_B64}
     mem_limit: 512m
     memswap_limit: 512m
     networks:
@@ -21,6 +22,7 @@ services:
       - "${APP_PORT:?set APP_PORT}"
     volumes:
       - ./config/openbao.hcl:/openbao/config/openbao.hcl:ro
+      - ./config/policies:/openbao/config/policies:ro
       - ${DATA_PATH:?set DATA_PATH}/data:/openbao/file
     labels:
       dexd.enabled: "true"
