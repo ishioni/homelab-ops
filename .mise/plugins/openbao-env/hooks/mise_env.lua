@@ -53,9 +53,11 @@ local function login(prefix, options)
   command = command .. " role=" .. shell_quote(role)
   local status
   if cmd.stream then
-    status = cmd.stream(command)
+    -- mise captures stdout while evaluating shell hooks; keep the interactive
+    -- login output on stderr so it cannot be interpreted as shell code.
+    status = cmd.stream(command .. " 1>&2")
   else
-    cmd.exec(command)
+    cmd.exec(command .. " 2>&1")
     status = 0
   end
   if status ~= 0 then
