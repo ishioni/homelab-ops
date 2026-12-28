@@ -108,8 +108,8 @@ and are unchanged here.
 
 ## Terraform provider
 
-`just openbao configure-eso` also writes the read-only `terraform` policy and the
-`jwt-talos/role/terraform` role. The role is bound to
+`configure-eso` also writes the read-only `terraform` policy and the
+`jwt-talos/role/tofu-controller` role. The role is bound to
 `system:serviceaccount:flux-system:tf-runner` with audience `openbao`, and the
 tofu-controller runner pods mount a projected ServiceAccount token at
 `/var/run/secrets/openbao/token`. A Terraform root can authenticate with:
@@ -122,7 +122,7 @@ provider "vault" {
     for_each = fileexists("/var/run/secrets/openbao/token") ? [1] : []
     content {
       mount = "jwt-talos"
-      role  = "terraform"
+      role  = "tofu-controller"
       jwt   = file("/var/run/secrets/openbao/token")
     }
   }

@@ -85,7 +85,8 @@ bao write auth/jwt-talos/config \
 bao write auth/jwt-talos/role/external-secrets \
   role_type=jwt bound_audiences=openbao bound_subject=system:serviceaccount:security:openbao-eso \
   user_claim=sub token_policies=external-secrets token_ttl=10m token_max_ttl=10m >/dev/null
-bao write auth/jwt-talos/role/terraform \
+bao delete auth/jwt-talos/role/terraform >/dev/null 2>&1 || true
+bao write auth/jwt-talos/role/tofu-controller \
   role_type=jwt bound_audiences=openbao bound_subject=system:serviceaccount:flux-system:tf-runner \
   user_claim=sub token_policies=terraform token_ttl=30m token_max_ttl=1h >/dev/null
 bao write auth/oidc/config \

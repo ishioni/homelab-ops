@@ -130,9 +130,9 @@ initialize "jwt-talos" {
     }
   }
 
-  request "role-terraform" {
+  request "role-tofu-controller" {
     operation = "update"
-    path      = "auth/jwt-talos/role/terraform"
+    path      = "auth/jwt-talos/role/tofu-controller"
     data = {
       role_type       = "jwt"
       bound_audiences = ["openbao"]

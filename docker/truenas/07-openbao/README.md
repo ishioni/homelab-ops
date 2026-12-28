@@ -69,6 +69,9 @@ OIDC roles. ESO presents a token for
 runner presents a projected token for `system:serviceaccount:flux-system:tf-runner`;
 local users authenticate through `https://auth.movishell.pl/application/o/openbao/`.
 The UI defaults to the `admin` role; local Terraform uses the `terraform` role.
+`jwt-talos` roles are `external-secrets` for ESO and `tofu-controller` for the
+OpenTofu runner; `oidc` roles are `admin` (Authentik `infrastructure` group) and
+`terraform`.
 The Authentik OpenBao application is defined in
 `terraform/authentik/applications.tofu`; apply it before running the recipe so
 OIDC discovery and login succeed. [The Kubernetes runbook](../../../kubernetes/apps/security/openbao/README.md)
