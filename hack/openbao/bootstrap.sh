@@ -4,6 +4,9 @@ set -euo pipefail
 # Operator workstation only. A normal Talos rebuild must not rewrite this trust.
 export BAO_ADDR="${BAO_ADDR:-https://openbao.ishioni.casa}"
 readonly issuer='https://talos-api.ishioni.casa:6443'
+readonly oidc_issuer='https://auth.movishell.pl/application/o/openbao/'
+readonly oidc_client_id="${OPENBAO_OIDC_CLIENT_ID:?set OPENBAO_OIDC_CLIENT_ID}"
+readonly oidc_client_secret="${OPENBAO_OIDC_CLIENT_SECRET:?set OPENBAO_OIDC_CLIENT_SECRET}"
 readonly script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 readonly policy_dir="${script_dir}/../../docker/truenas/07-openbao/config/policies"
 
@@ -60,11 +63,18 @@ if ! jq -e '(."jwt-talos/" == null) or (."jwt-talos/".type == "jwt")' <<<"${auth
   echo 'error: jwt-talos/ already exists and is not JWT auth' >&2
   exit 1
 fi
+if ! jq -e '(."oidc/" == null) or (."oidc/".type == "jwt")' <<<"${auth}" >/dev/null; then
+  echo 'error: oidc/ already exists and is not JWT auth' >&2
+  exit 1
+fi
 if ! jq -e 'has("secret/")' <<<"${mounts}" >/dev/null; then
   bao secrets enable -path=secret -version=2 kv >/dev/null
 fi
 if ! jq -e 'has("jwt-talos/")' <<<"${auth}" >/dev/null; then
   bao auth enable -path=jwt-talos jwt >/dev/null
+fi
+if ! jq -e 'has("oidc/")' <<<"${auth}" >/dev/null; then
+  bao auth enable -path=oidc jwt >/dev/null
 fi
 
 bao policy write external-secrets "${policy_dir}/external-secrets.hcl" >/dev/null
@@ -77,6 +87,25 @@ bao write auth/jwt-talos/role/external-secrets \
 bao write auth/jwt-talos/role/terraform \
   role_type=jwt bound_audiences=openbao bound_subject=system:serviceaccount:flux-system:tf-runner \
   user_claim=sub token_policies=terraform token_ttl=30m token_max_ttl=1h >/dev/null
+bao write auth/oidc/config \
+  oidc_discovery_url="${oidc_issuer}" oidc_client_id="${oidc_client_id}" \
+  oidc_client_secret="${oidc_client_secret}" >/dev/null
+bao write auth/oidc/role/terraform - >/dev/null <<'EOF'
+{
+  "role_type": "oidc",
+  "user_claim": "sub",
+  "groups_claim": "groups",
+  "oidc_scopes": ["openid", "profile", "email"],
+  "bound_claims": {"groups": ["infrastructure"]},
+  "allowed_redirect_uris": [
+    "http://localhost:8250/oidc/callback",
+    "https://openbao.ishioni.casa/ui/vault/auth/oidc/oidc/callback"
+  ],
+  "token_policies": ["terraform"],
+  "token_ttl": "8h",
+  "token_max_ttl": "24h"
+}
+EOF
 
 # Create only on first run; never overwrite existing KV data on a failed read.
 if ! status="$(bao kv get -mount=secret -field=status bootstrap/canary)"; then
