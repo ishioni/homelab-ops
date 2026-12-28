@@ -62,12 +62,13 @@ defaults to `https://openbao.ishioni.casa`. A fresh store initialized from
 `openbao.hcl` already has this state; run the recipe only if you have an admin
 token.
 
-Use the recipe for KV v2 at `secret/`, the read-only `external-secrets` and
-`terraform` policies, JWT verification and the ESO, Terraform runner and OIDC
-roles. ESO presents a token for `system:serviceaccount:security:openbao-eso` with
-audience `openbao`; the OpenTofu runner presents a projected token for
-`system:serviceaccount:flux-system:tf-runner`; local users authenticate through
-`https://auth.movishell.pl/application/o/openbao/` with the `terraform` role.
+Use the recipe for KV v2 at `secret/`, the `external-secrets`, `terraform` and
+`openbao-admin` policies, JWT verification and the ESO, Terraform runner and
+OIDC roles. ESO presents a token for
+`system:serviceaccount:security:openbao-eso` with audience `openbao`; the OpenTofu
+runner presents a projected token for `system:serviceaccount:flux-system:tf-runner`;
+local users authenticate through `https://auth.movishell.pl/application/o/openbao/`.
+The UI defaults to the `admin` role; local Terraform uses the `terraform` role.
 The Authentik OpenBao application is defined in
 `terraform/authentik/applications.tofu`; apply it before running the recipe so
 OIDC discovery and login succeed. [The Kubernetes runbook](../../../kubernetes/apps/security/openbao/README.md)

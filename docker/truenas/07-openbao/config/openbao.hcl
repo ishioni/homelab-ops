@@ -61,6 +61,18 @@ initialize "policies" {
       }
     }
   }
+
+  request "openbao-admin" {
+    operation = "update"
+    path      = "sys/policies/acl/openbao-admin"
+    data = {
+      policy = {
+        eval_source = "file"
+        eval_type   = "string"
+        path        = "/openbao/config/policies/openbao-admin.hcl"
+      }
+    }
+  }
 }
 
 initialize "jwt-talos" {
@@ -161,7 +173,7 @@ initialize "oidc" {
         require_present = true
       }
       skip_jwks_validation = true
-      default_role         = "terraform"
+      default_role         = "admin"
     }
   }
 
@@ -183,6 +195,25 @@ initialize "oidc" {
       oidc_scopes    = ["openid", "profile", "email"]
       bound_claims   = { groups = ["infrastructure"] }
       token_policies = ["terraform"]
+      token_ttl      = "8h"
+      token_max_ttl  = "24h"
+      allowed_redirect_uris = [
+        "http://localhost:8250/oidc/callback",
+        "https://openbao.ishioni.casa/ui/vault/auth/oidc/oidc/callback"
+      ]
+    }
+  }
+
+  request "role-admin" {
+    operation = "update"
+    path      = "auth/oidc/role/admin"
+    data = {
+      role_type      = "oidc"
+      user_claim     = "preferred_username"
+      groups_claim   = "groups"
+      oidc_scopes    = ["openid", "profile", "email"]
+      bound_claims   = { groups = ["infrastructure"] }
+      token_policies = ["openbao-admin"]
       token_ttl      = "8h"
       token_max_ttl  = "24h"
       allowed_redirect_uris = [

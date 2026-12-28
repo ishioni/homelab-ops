@@ -79,6 +79,7 @@ fi
 
 bao policy write external-secrets "${policy_dir}/external-secrets.hcl" >/dev/null
 bao policy write terraform "${policy_dir}/terraform.hcl" >/dev/null
+bao policy write openbao-admin "${policy_dir}/openbao-admin.hcl" >/dev/null
 bao write auth/jwt-talos/config \
   oidc_discovery_url="${issuer}" oidc_discovery_ca_pem="@${ca_file}" bound_issuer="${issuer}" >/dev/null
 bao write auth/jwt-talos/role/external-secrets \
@@ -89,7 +90,7 @@ bao write auth/jwt-talos/role/terraform \
   user_claim=sub token_policies=terraform token_ttl=30m token_max_ttl=1h >/dev/null
 bao write auth/oidc/config \
   oidc_discovery_url="${oidc_issuer}" oidc_client_id="${oidc_client_id}" \
-  oidc_client_secret="${oidc_client_secret}" default_role=terraform >/dev/null
+  oidc_client_secret="${oidc_client_secret}" default_role=admin >/dev/null
 bao auth tune -listing-visibility=unauth oidc/ >/dev/null
 bao auth tune -listing-visibility=hidden jwt-talos/ >/dev/null
 bao write auth/oidc/role/terraform - >/dev/null <<'EOF'
@@ -104,6 +105,22 @@ bao write auth/oidc/role/terraform - >/dev/null <<'EOF'
     "https://openbao.ishioni.casa/ui/vault/auth/oidc/oidc/callback"
   ],
   "token_policies": ["terraform"],
+  "token_ttl": "8h",
+  "token_max_ttl": "24h"
+}
+EOF
+bao write auth/oidc/role/admin - >/dev/null <<'EOF'
+{
+  "role_type": "oidc",
+  "user_claim": "preferred_username",
+  "groups_claim": "groups",
+  "oidc_scopes": ["openid", "profile", "email"],
+  "bound_claims": {"groups": ["infrastructure"]},
+  "allowed_redirect_uris": [
+    "http://localhost:8250/oidc/callback",
+    "https://openbao.ishioni.casa/ui/vault/auth/oidc/oidc/callback"
+  ],
+  "token_policies": ["openbao-admin"],
   "token_ttl": "8h",
   "token_max_ttl": "24h"
 }
