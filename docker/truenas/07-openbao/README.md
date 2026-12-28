@@ -9,18 +9,20 @@ no NAS port is published.
 
 1. In 1Password, create `op://Homelab/openbao/UNSEAL_KEY` with a random 32-byte
    key (`openssl rand -hex 32`). Keep a secure backup independent of the Raft
-   data. This stack's `.doco-cd.yaml` maps it to `OPENBAO_STATIC_SEAL_KEY` and
-   maps `op://Homelab/talos/CLUSTER_CA_CRT` (the `KubeAPIServerCAConfig` CA,
-   base64-encoded) to `OPENBAO_TALOS_API_CA_B64` for `jwt-talos` discovery.
-   Set the stack's `DATA_PATH` to the intended persistent dataset path,
-   `APP_PORT` to `8200` and `HOST` to `openbao.ishioni.casa`. Prepare
-   `${DATA_PATH}/data/raft` on the NAS and ensure the container's `openbao` user
-   can write there after privilege drop.
+   data. Add `OIDC_CLIENT_ID` (`openbao`) and `OIDC_CLIENT_SECRET` (a random
+   52-character secret) to the same `openbao` item for the Authentik OIDC login.
+   This stack's `.doco-cd.yaml` maps the seal key to `OPENBAO_STATIC_SEAL_KEY`,
+   `op://Homelab/talos/CLUSTER_CA_CRT` (the `KubeAPIServerCAConfig` CA,
+   base64-encoded) to `OPENBAO_TALOS_API_CA_B64` for `jwt-talos` discovery, and
+   the OIDC fields to `OPENBAO_OIDC_CLIENT_*`. Set the stack's `DATA_PATH` to the
+   intended persistent dataset path, `APP_PORT` to `8200` and `HOST` to
+   `openbao.ishioni.casa`. Prepare `${DATA_PATH}/data/raft` on the NAS and
+   ensure the container's `openbao` user can write there after privilege drop.
 2. Deploy the stack with doco-cd. On a fresh store, the `initialize` stanzas in
-   `config/openbao.hcl` create the KV v2 mount, policies, `jwt-talos` mount and
-   roles, and the canary automatically. Do not run `bao operator init`; if the
-   state is unexpected, stop and check the dataset rather than initializing as a
-   fix for missing data or a failed restore.
+   `config/openbao.hcl` create the KV v2 mount, policies, `jwt-talos` and `oidc`
+   mounts and roles, and the canary automatically. Do not run `bao operator init`;
+   if the state is unexpected, stop and check the dataset rather than
+   initializing as a fix for missing data or a failed restore.
 3. From a trusted TrueNAS shell, verify the initialized store:
 
    ```sh
@@ -54,15 +56,21 @@ just openbao configure-eso
 ```
 
 The recipe loads the admin token from `op://Homelab/Openbao/ROOT_TOKEN` through
-`op run`; no manual `BAO_TOKEN` export is needed. `BAO_ADDR` defaults to
-`https://openbao.ishioni.casa`. A fresh store initialized from `openbao.hcl`
-already has this state; run the recipe only if you have an admin token.
+`op run`; no manual `BAO_TOKEN` export is needed. It also loads
+`op://Homelab/openbao/OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET`. `BAO_ADDR`
+defaults to `https://openbao.ishioni.casa`. A fresh store initialized from
+`openbao.hcl` already has this state; run the recipe only if you have an admin
+token.
 
 Use the recipe for KV v2 at `secret/`, the read-only `external-secrets` and
-`terraform` policies, JWT verification and the ESO and Terraform runner roles.
-ESO presents a token for `system:serviceaccount:security:openbao-eso` with
+`terraform` policies, JWT verification and the ESO, Terraform runner and OIDC
+roles. ESO presents a token for `system:serviceaccount:security:openbao-eso` with
 audience `openbao`; the OpenTofu runner presents a projected token for
-`system:serviceaccount:flux-system:tf-runner`. [The Kubernetes runbook](../../../kubernetes/apps/security/openbao/README.md)
+`system:serviceaccount:flux-system:tf-runner`; local users authenticate through
+`https://auth.movishell.pl/application/o/openbao/` with the `terraform` role.
+The Authentik OpenBao application is defined in
+`terraform/authentik/applications.tofu`; apply it before running the recipe so
+OIDC discovery and login succeed. [The Kubernetes runbook](../../../kubernetes/apps/security/openbao/README.md)
 covers issuer discovery, rebuilds, the Terraform provider setup and the
 end-to-end canary.
 

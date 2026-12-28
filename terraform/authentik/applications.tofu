@@ -336,6 +336,24 @@ module "oauth2-vaultwarden" {
 #   redirect_uris      = ["https://ai.${var.public_domain}/oauth/oidc/callback"]
 # }
 
+module "oauth2-openbao" {
+  source             = "./modules/oauth2_application"
+  name               = "OpenBao"
+  launch_url         = "https://openbao.ishioni.casa"
+  description        = "Secrets management"
+  newtab             = true
+  group              = "Infrastructure"
+  auth_groups        = [authentik_group.infrastructure.id]
+  authorization_flow = resource.authentik_flow.provider-authorization-implicit-consent.uuid
+  invalidation_flow  = resource.authentik_flow.provider-invalidation.uuid
+  client_id          = module.secret_openbao.fields["OIDC_CLIENT_ID"]
+  client_secret      = module.secret_openbao.fields["OIDC_CLIENT_SECRET"]
+  redirect_uris = [
+    "http://localhost:8250/oidc/callback",
+    "https://openbao.ishioni.casa/ui/vault/auth/oidc/oidc/callback",
+  ]
+}
+
 module "oauth2-opencloud" {
   source             = "./modules/oauth2_application"
   name               = "OpenCloud"

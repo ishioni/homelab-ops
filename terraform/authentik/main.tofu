@@ -25,6 +25,12 @@ module "secret_authentik" {
   item   = "authentik"
 }
 
+module "secret_openbao" {
+  source = "./modules/1password-item"
+  vault  = "Homelab"
+  item   = "openbao"
+}
+
 module "secret_homepage" {
   source = "./modules/1password-item"
   vault  = "Homelab"

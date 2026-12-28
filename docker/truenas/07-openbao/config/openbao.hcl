@@ -125,6 +125,57 @@ initialize "jwt-talos" {
   }
 }
 
+initialize "oidc" {
+  request "mount" {
+    operation = "update"
+    path      = "sys/auth/oidc"
+    data = {
+      type = "jwt"
+      path = "oidc"
+    }
+  }
+
+  request "config" {
+    operation = "update"
+    path      = "auth/oidc/config"
+    data = {
+      oidc_discovery_url = "https://auth.movishell.pl/application/o/openbao/"
+      oidc_client_id = {
+        eval_source     = "env"
+        eval_type       = "string"
+        env_var         = "OPENBAO_OIDC_CLIENT_ID"
+        require_present = true
+      }
+      oidc_client_secret = {
+        eval_source     = "env"
+        eval_type       = "string"
+        env_var         = "OPENBAO_OIDC_CLIENT_SECRET"
+        require_present = true
+      }
+      skip_jwks_validation = true
+    }
+  }
+
+  request "role-terraform" {
+    operation = "update"
+    path      = "auth/oidc/role/terraform"
+    data = {
+      role_type      = "oidc"
+      user_claim     = "sub"
+      groups_claim   = "groups"
+      oidc_scopes    = ["openid", "profile", "email"]
+      bound_claims   = { groups = ["infrastructure"] }
+      token_policies = ["terraform"]
+      token_ttl      = "8h"
+      token_max_ttl  = "24h"
+      allowed_redirect_uris = [
+        "http://localhost:8250/oidc/callback",
+        "https://openbao.ishioni.casa/ui/vault/auth/oidc/oidc/callback"
+      ]
+    }
+  }
+}
+
 initialize "canary" {
   request "seed" {
     operation = "update"
