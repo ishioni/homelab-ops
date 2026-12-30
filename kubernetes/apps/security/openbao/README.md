@@ -1,8 +1,8 @@
 # OpenBao ClusterSecretStore
 
-`openbao` runs alongside `onepassword`. Flux creates the cluster-wide store,
-its Kubernetes identity and a non-sensitive canary. No existing consumer is
-switched by installing it.
+OpenBao is the cluster-wide secrets store. Flux reconciles the store, its
+Kubernetes identity and a non-sensitive canary; bootstrap applies the same
+identity, RBAC and store before Flux starts.
 
 ## Configure the TrueNAS side once
 
@@ -34,9 +34,11 @@ switched by installing it.
 
 ## How a rebuilt cluster logs in
 
-`just bootstrap cluster` continues to install ESO and 1Password before Flux.
-Flux then applies this directory as part of the `security` apps. Nothing in
-Talos bootstrap initializes OpenBao or requires a Bao admin token.
+`just bootstrap cluster` continues to install ESO before Flux. Its
+`external-secrets` postsync hook waits for the ClusterSecretStore CRD and
+applies the OpenBao identity, RBAC and store from this directory. Flux then
+reconciles this directory as part of the `security` apps. Nothing in Talos
+bootstrap initializes OpenBao or requires a Bao admin token.
 
 - The ESO controller (`security/external-secrets`) can request a token for the
   dedicated `security/openbao-eso` account. The TokenRequest asks for audience
@@ -47,8 +49,9 @@ Talos bootstrap initializes OpenBao or requires a Bao admin token.
   short-lived OpenBao token authorizes reads, not writes, on the shared KV mount.
 - In addition to its existing health endpoints, Talos permits anonymous requests
   to `/.well-known/openid-configuration` and `/openid/v1/jwks`. The Flux binding
-  authorizes reads using `system:service-account-issuer-discovery`. OpenBao needs
-  this path to fetch or refresh keys, not a TokenReview credential for each login.
+  authorizes reads using `system:service-account-issuer-discovery`; the bootstrap
+  hook applies this binding before Flux starts. OpenBao needs this path to fetch
+  or refresh keys, not a TokenReview credential for each login.
 - A rebuild can change the ServiceAccount UID or signing key without requiring
   changes on TrueNAS: the role matches namespace and name, and discovery supplies
   the public keys. The issuer URL and trusted API CA must stay the same. If the CA
@@ -84,12 +87,10 @@ use it share the same readable paths; a different target namespace is not an
 OpenBao policy boundary. Don't place data on this mount that must not be
 accessible through the shared store.
 
-Leave 1Password Connect, its store, the bootstrap Secret and `tofu-op-secret`
-in place during migration. Before moving a **pre-Flux** dependency, extend the
-ESO postsync stage in `bootstrap/helmfile/apps.yaml` to apply the same identity,
-RBAC (including discovery) and store manifests and wait for readiness; a Flux-only store cannot
-bootstrap Flux itself. Terraform and Talos provisioning are separate consumers
-and are unchanged here.
+The `external-secrets` postsync hook in `bootstrap/helmfile/apps.yaml` applies
+the same identity, RBAC (including discovery) and store manifests before Flux
+starts, because a Flux-only store cannot bootstrap Flux itself. Terraform and
+Talos provisioning are separate consumers.
 
 ## Terraform provider
 
@@ -113,8 +114,8 @@ provider "vault" {
 ```
 
 The Vault provider reads `VAULT_ADDR` from the environment. The tofu-controller
-runner pods get it from the `tofu-op-secret` template, and `terraform/.mise.toml`
-sets it for local runs.
+runner pods get it from the shared `tofu-s3-secret` template, and
+`terraform/.mise.toml` sets it for local runs.
 
 First-boot `initialize` also configures the `Authentik` mount (JWT/OIDC backend)
 with `admin` and `terraform` roles for local browser login through the Authentik
@@ -126,7 +127,6 @@ the default role for human UI access, and displays the Authentik
 plugin for KV values. Its `login_path = "Authentik"` and
 `login_role = "terraform"` trigger
 `bao login -method=oidc -path=Authentik role=terraform` when no valid token is
-cached. The existing roots remain on the `onepassword` provider
-until their inputs are migrated, so keep `tofu-op-secret` mounted in the runner
-pods and extend `docker/truenas/07-openbao/config/policies/terraform.hcl` as
-roots move.
+cached. All Terraform roots use the Vault provider; extend
+`docker/truenas/07-openbao/config/policies/terraform.hcl` as new secret paths
+are needed.

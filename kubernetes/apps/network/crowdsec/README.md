@@ -4,7 +4,7 @@ CrowdSec reads public Envoy logs and enforces decisions using a fail-open `Secur
 
 ## Prerequisite
 
-Create a `crowdsec` item in the `onepassword` secret store with two independently generated strong secrets before deploying:
+Create `talos/crowdsec/api-keys` in OpenBao with two independently generated strong secrets before deploying:
 
 - `BOUNCER_KEY`: shared by LAPI and the Envoy bouncer.
 

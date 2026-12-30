@@ -13,7 +13,7 @@ spec:
         bucket                      = "terraform"
         key                         = "authentik/state.tfstate"
         region                      = "eu-central-1"
-        endpoint                    = "https://rs3.ishioni.casa"
+        endpoint                    = "https://rs3.${PRIVATE_DOMAIN}"
         skip_credentials_validation = true
         skip_metadata_api_check     = true
         skip_region_validation      = true
@@ -29,9 +29,10 @@ spec:
     namespace: flux-system
   runnerPodTemplate:
     spec:
+      env:
+        - name: VAULT_ADDR
+          value: https://openbao.${PRIVATE_DOMAIN}
       envFrom:
-        - secretRef:
-            name: tofu-op-secret
         - secretRef:
             name: tofu-s3-secret
       volumeMounts:
