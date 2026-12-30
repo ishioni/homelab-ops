@@ -1,10 +1,7 @@
 module "talos" {
   source      = "./modules/rustfs"
-  vault       = "Homelab"
   bucket_name = "talos"
-  # The OP provider converts the fields with toLower!
-  user_secret_item = "S3_SECRET_KEY"
-  versioning       = true
+  versioning  = true
 }
 
 resource "minio_ilm_policy" "talos-expiration" {

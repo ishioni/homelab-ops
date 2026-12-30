@@ -3,34 +3,20 @@ terraform {
     minio = {
       source = "aminueza/minio"
     }
-    onepassword = {
-      source = "1Password/onepassword"
+    vault = {
+      source = "hashicorp/vault"
     }
   }
 }
 
-data "onepassword_vault" "vault" {
-  name  = var.vault
-  lifecycle {
-    enabled = var.create_user
-  }
-}
-
-data "onepassword_item" "item" {
-  vault = data.onepassword_vault.vault.uuid
-  title = var.user_name != null ? var.user_name : var.bucket_name
-  lifecycle {
-    enabled = var.create_user
-  }
+ephemeral "vault_kv_secret_v2" "s3" {
+  count = var.create_user ? 1 : 0
+  mount = "secret"
+  name  = "talos/rustfs/${var.bucket_name}"
 }
 
 locals {
-  user_secret = var.create_user ? sensitive(one([
-    for field in flatten([
-      for section in data.onepassword_item.item.section : section.field
-    ]) : field.value
-    if field.label == var.user_secret_item
-  ])) : null
+  user_secret = var.create_user ? ephemeral.vault_kv_secret_v2.s3[0].data["S3_SECRET_KEY"] : null
 }
 
 resource "minio_s3_bucket" "bucket" {
@@ -50,13 +36,13 @@ resource "minio_s3_bucket_versioning" "bucket" {
 }
 
 resource "minio_iam_policy" "rw_policy" {
-  name  = format("%s-private", var.bucket_name)
+  name = format("%s-private", var.bucket_name)
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
       {
-        Effect    = "Allow"
-        Action    = ["s3:*"]
+        Effect = "Allow"
+        Action = ["s3:*"]
         Resource = [
           "arn:aws:s3:::${minio_s3_bucket.bucket.bucket}",
           "arn:aws:s3:::${minio_s3_bucket.bucket.bucket}/*"
@@ -70,9 +56,10 @@ resource "minio_iam_policy" "rw_policy" {
 }
 
 resource "minio_iam_user" "user" {
-  name          = var.user_name != null ? var.user_name : var.bucket_name
-  force_destroy = true
-  secret        = local.user_secret
+  name              = var.user_name != null ? var.user_name : var.bucket_name
+  force_destroy     = true
+  secret_wo         = local.user_secret
+  secret_wo_version = var.create_user ? var.user_secret_version : null
   lifecycle {
     enabled = var.create_user
   }

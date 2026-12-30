@@ -12,10 +12,6 @@ terraform {
       source  = "aminueza/minio"
       version = "3.50.0"
     }
-    onepassword = {
-      source  = "1Password/onepassword"
-      version = "3.5.0"
-    }
     vault = {
       source  = "hashicorp/vault"
       version = "5.14.0"
@@ -23,24 +19,23 @@ terraform {
   }
 }
 
-module "onepassword_item_rustfs" {
-  source = "./modules/1password-item"
-  vault  = "Homelab"
-  item   = "rustfs"
+ephemeral "vault_kv_secret_v2" "rustfs_admin" {
+  mount = "secret"
+  name  = "talos/rustfs/admin"
 }
 
 provider "minio" {
   minio_server   = "rs3.ishioni.casa"
-  minio_user     = module.onepassword_item_rustfs.fields.username
-  minio_password = module.onepassword_item_rustfs.fields.password
+  minio_user     = ephemeral.vault_kv_secret_v2.rustfs_admin.data["RUSTFS_ACCESS_KEY"]
+  minio_password = ephemeral.vault_kv_secret_v2.rustfs_admin.data["RUSTFS_SECRET_KEY"]
   minio_ssl      = true
 }
 
 provider "minio" {
   alias          = "cdn"
   minio_server   = "rcdn.movishell.pl"
-  minio_user     = module.onepassword_item_rustfs.fields.username
-  minio_password = module.onepassword_item_rustfs.fields.password
+  minio_user     = ephemeral.vault_kv_secret_v2.rustfs_admin.data["RUSTFS_ACCESS_KEY"]
+  minio_password = ephemeral.vault_kv_secret_v2.rustfs_admin.data["RUSTFS_SECRET_KEY"]
   minio_ssl      = true
 }
 

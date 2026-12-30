@@ -8,16 +8,11 @@ variable "user_name" {
   default   = null
 }
 
-variable "user_secret_item" {
-  type      = string
-  sensitive = true
-  default   = null
+variable "user_secret_version" {
+  type    = number
+  default = 1
 }
 
-variable "vault" {
-  type    = string
-  default = null
-}
 
 variable "acl" {
   type    = string
