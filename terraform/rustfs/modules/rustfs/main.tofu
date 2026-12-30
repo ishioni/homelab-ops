@@ -3,20 +3,47 @@ terraform {
     minio = {
       source = "aminueza/minio"
     }
+    random = {
+      source = "hashicorp/random"
+    }
     vault = {
       source = "hashicorp/vault"
     }
   }
 }
 
-ephemeral "vault_kv_secret_v2" "s3" {
-  count = var.create_user ? 1 : 0
-  mount = "secret"
-  name  = "talos/rustfs/${var.bucket_name}"
+resource "random_password" "s3_access_key" {
+  count   = var.create_user ? 1 : 0
+  length  = 20
+  special = false
+  keepers = {
+    bucket_name = var.bucket_name
+  }
+}
+
+resource "random_password" "s3_secret_key" {
+  count   = var.create_user ? 1 : 0
+  length  = 48
+  special = false
+  keepers = {
+    bucket_name = var.bucket_name
+  }
+}
+
+resource "vault_kv_secret_v2" "s3" {
+  count               = var.create_user ? 1 : 0
+  mount               = "secret"
+  name                = "talos/rustfs/${var.bucket_name}"
+  delete_all_versions = true
+  data_json = jsonencode({
+    S3_ACCESS_KEY = random_password.s3_access_key[0].result
+    S3_SECRET_KEY = random_password.s3_secret_key[0].result
+  })
 }
 
 locals {
-  user_secret = var.create_user ? ephemeral.vault_kv_secret_v2.s3[0].data["S3_SECRET_KEY"] : null
+  s3_access_key = var.create_user ? random_password.s3_access_key[0].result : null
+  s3_secret_key = var.create_user ? random_password.s3_secret_key[0].result : null
 }
 
 resource "minio_s3_bucket" "bucket" {
@@ -56,10 +83,10 @@ resource "minio_iam_policy" "rw_policy" {
 }
 
 resource "minio_iam_user" "user" {
-  name              = var.user_name != null ? var.user_name : var.bucket_name
-  force_destroy     = true
-  secret_wo         = local.user_secret
-  secret_wo_version = var.create_user ? var.user_secret_version : null
+  name          = local.s3_access_key
+  force_destroy = true
+  secret        = local.s3_secret_key
+  depends_on    = [vault_kv_secret_v2.s3]
   lifecycle {
     enabled = var.create_user
   }
