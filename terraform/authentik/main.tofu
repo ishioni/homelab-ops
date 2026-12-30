@@ -16,6 +16,10 @@ terraform {
       source  = "1Password/onepassword"
       version = "3.5.0"
     }
+    vault = {
+      source  = "hashicorp/vault"
+      version = "5.14.0"
+    }
   }
 }
 
@@ -88,4 +92,15 @@ module "secret_renovate_operator" {
 provider "authentik" {
   url   = module.secret_authentik.fields["ENDPOINT_URL"]
   token = module.secret_authentik.fields["TERRAFORM_TOKEN"]
+}
+
+provider "vault" {
+  dynamic "auth_login_jwt" {
+    for_each = fileexists("/var/run/secrets/openbao/token") ? [1] : []
+    content {
+      mount = "jwt-talos"
+      role  = "tofu-controller"
+      jwt   = file("/var/run/secrets/openbao/token")
+    }
+  }
 }

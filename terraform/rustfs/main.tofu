@@ -16,6 +16,10 @@ terraform {
       source  = "1Password/onepassword"
       version = "3.5.0"
     }
+    vault = {
+      source  = "hashicorp/vault"
+      version = "5.14.0"
+    }
   }
 }
 
@@ -38,4 +42,15 @@ provider "minio" {
   minio_user     = module.onepassword_item_rustfs.fields.username
   minio_password = module.onepassword_item_rustfs.fields.password
   minio_ssl      = true
+}
+
+provider "vault" {
+  dynamic "auth_login_jwt" {
+    for_each = fileexists("/var/run/secrets/openbao/token") ? [1] : []
+    content {
+      mount = "jwt-talos"
+      role  = "tofu-controller"
+      jwt   = file("/var/run/secrets/openbao/token")
+    }
+  }
 }

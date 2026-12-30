@@ -101,8 +101,6 @@ tofu-controller runner pods mount a projected ServiceAccount token at
 
 ```hcl
 provider "vault" {
-  address = "https://openbao.ishioni.casa"
-
   dynamic "auth_login_jwt" {
     for_each = fileexists("/var/run/secrets/openbao/token") ? [1] : []
     content {
@@ -113,6 +111,10 @@ provider "vault" {
   }
 }
 ```
+
+The Vault provider reads `VAULT_ADDR` from the environment. The tofu-controller
+runner pods get it from the `tofu-op-secret` template, and `terraform/.mise.toml`
+sets it for local runs.
 
 First-boot `initialize` also configures the `Authentik` mount (JWT/OIDC backend)
 with `admin` and `terraform` roles for local browser login through the Authentik
