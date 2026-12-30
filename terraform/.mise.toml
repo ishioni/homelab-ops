@@ -3,14 +3,6 @@ BAO_ADDR = "https://openbao.ishioni.casa"
 VAULT_ADDR = "https://openbao.ishioni.casa"
 AWS_S3_ENDPOINT = "https://rs3.ishioni.casa"
 AWS_REGION = "eu-central-1"
-_.1password-env = {
-  tools = true,
-  vars = {
-    AWS_ACCESS_KEY_ID = "op://Homelab/tofu-controller/S3_ACCESS_KEY",
-    AWS_SECRET_ACCESS_KEY = "op://Homelab/tofu-controller/S3_SECRET_KEY",
-    OP_SERVICE_ACCOUNT_TOKEN = "op://Homelab/op-connect/ESO_TOKEN"
-  }
-}
 _.openbao-env = {
   tools = true,
   redact = true,
@@ -19,7 +11,7 @@ _.openbao-env = {
   login_path = "Authentik",
   login_role = "terraform",
   vars = {
-    AWS_ACCESS_KEY_ID_BAO = "bao://talos/rustfs/tofu-controller#S3_ACCESS_KEY",
-    AWS_SECRET_ACCESS_KEY_BAO = "bao://talos/rustfs/tofu-controller#S3_SECRET_KEY"
+    AWS_ACCESS_KEY_ID = "bao://talos/rustfs/tofu-controller#S3_ACCESS_KEY",
+    AWS_SECRET_ACCESS_KEY = "bao://talos/rustfs/tofu-controller#S3_SECRET_KEY"
   }
 }
