@@ -3,7 +3,16 @@ terraform {
     authentik = {
       source = "goauthentik/authentik"
     }
+    vault = {
+      source = "hashicorp/vault"
+    }
   }
+}
+
+data "vault_kv_secret_v2" "oidc" {
+  count = var.client_type == "confidential" ? 1 : 0
+  mount = "secret"
+  name  = "talos/${lower(var.name)}/oidc"
 }
 
 data "authentik_certificate_key_pair" "generated" {
@@ -25,13 +34,10 @@ data "authentik_property_mapping_provider_scope" "email" {
   scope_name = "email"
 }
 
-resource "random_password" "client_secret" {
-  length = 52
-}
 
 resource "authentik_provider_oauth2" "oauth2-application" {
   name                       = var.name
-  client_id                  = var.client_id
+  client_id                  = local.client_id
   client_secret              = local.client_secret
   authorization_flow         = var.authorization_flow
   invalidation_flow          = var.invalidation_flow

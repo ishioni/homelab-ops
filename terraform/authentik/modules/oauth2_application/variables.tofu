@@ -37,10 +37,6 @@ variable "auth_groups" {
 }
 
 variable "client_id" {
-  type = string
-}
-
-variable "client_secret" {
   type    = string
   default = null
 }
@@ -113,11 +109,8 @@ variable "logout_uri" {
 }
 
 locals {
-  client_secret = (
-    var.client_type == "confidential"
-    ? var.client_secret != null ? var.client_secret : random_password.client_secret.result
-    : null
-  )
+  client_id     = var.client_id != null ? var.client_id : data.vault_kv_secret_v2.oidc[0].data["OIDC_CLIENT_ID"]
+  client_secret = var.client_type == "confidential" ? data.vault_kv_secret_v2.oidc[0].data["OIDC_CLIENT_SECRET"] : null
 
   allowed_redirect_uris = [
     for uri in var.redirect_uris : (

@@ -167,8 +167,6 @@ module "oauth2-grafana" {
   auth_groups        = [authentik_group.infrastructure.id]
   authorization_flow = resource.authentik_flow.provider-authorization-implicit-consent.uuid
   invalidation_flow  = resource.authentik_flow.provider-invalidation.uuid
-  client_id          = module.secret_grafana.fields["OIDC_CLIENT_ID"]
-  client_secret      = module.secret_grafana.fields["OIDC_CLIENT_SECRET"]
   redirect_uris      = ["https://grafana.${var.private_domain}/login/generic_oauth"]
 }
 
@@ -183,14 +181,13 @@ module "oauth2-homepage" {
   auth_groups        = [authentik_group.users.id]
   authorization_flow = resource.authentik_flow.provider-authorization-implicit-consent.uuid
   invalidation_flow  = resource.authentik_flow.provider-invalidation.uuid
-  client_id          = module.secret_homepage.fields["OIDC_CLIENT_ID"]
-  client_secret      = module.secret_homepage.fields["OIDC_CLIENT_SECRET"]
   redirect_uris      = ["https://home.${var.public_domain}/api/auth/callback/homepage-oidc"]
 }
 
 module "oauth2-flux" {
   source             = "./modules/oauth2_application"
-  name               = "FluxCD"
+  name               = "Flux"
+  slug               = "fluxcd"
   icon_url           = "https://raw.githubusercontent.com/controlplaneio-fluxcd/flux-operator/refs/heads/main/web/public/favicon.svg"
   launch_url         = "https://flux.${var.private_domain}"
   description        = "Kubernetes managment"
@@ -199,14 +196,12 @@ module "oauth2-flux" {
   auth_groups        = [authentik_group.infrastructure.id]
   authorization_flow = resource.authentik_flow.provider-authorization-implicit-consent.uuid
   invalidation_flow  = resource.authentik_flow.provider-invalidation.uuid
-  client_id          = module.secret_fluxcd.fields["OIDC_CLIENT_ID"]
-  client_secret      = module.secret_fluxcd.fields["OIDC_CLIENT_SECRET"]
   redirect_uris      = ["https://flux.${var.private_domain}/oauth2/callback"]
 }
 
 module "oauth2-renovate-operator" {
   source             = "./modules/oauth2_application"
-  name               = "Renovate Operator"
+  name               = "Renovate"
   icon_url           = "https://raw.githubusercontent.com/mogenius/renovate-operator/main/src/static/assets/favicon.png"
   slug               = "renovate-operator"
   description        = "Renovate dependency update dashboard"
@@ -215,8 +210,6 @@ module "oauth2-renovate-operator" {
   auth_groups        = [authentik_group.infrastructure.id]
   authorization_flow = resource.authentik_flow.provider-authorization-implicit-consent.uuid
   invalidation_flow  = resource.authentik_flow.provider-invalidation.uuid
-  client_id          = module.secret_renovate_operator.fields["OIDC_CLIENT_ID"]
-  client_secret      = module.secret_renovate_operator.fields["OIDC_CLIENT_SECRET"]
   redirect_uris      = ["https://renovate.${var.private_domain}/auth/callback"]
 }
 
@@ -231,8 +224,6 @@ module "oauth2-immich" {
   auth_groups        = [authentik_group.users.id]
   authorization_flow = resource.authentik_flow.provider-authorization-implicit-consent.uuid
   invalidation_flow  = resource.authentik_flow.provider-invalidation.uuid
-  client_id          = module.secret_immich.fields["OIDC_CLIENT_ID"]
-  client_secret      = module.secret_immich.fields["OIDC_CLIENT_SECRET"]
   redirect_uris = [
     "https://photos.${var.public_domain}/auth/login",
     "app.immich:///oauth-callback"
@@ -250,8 +241,6 @@ module "oauth2-meshmonitor" {
   auth_groups        = [authentik_group.infrastructure.id]
   authorization_flow = resource.authentik_flow.provider-authorization-implicit-consent.uuid
   invalidation_flow  = resource.authentik_flow.provider-invalidation.uuid
-  client_id          = module.secret_meshmonitor.fields["OIDC_CLIENT_ID"]
-  client_secret      = module.secret_meshmonitor.fields["OIDC_CLIENT_SECRET"]
   redirect_uris      = ["https://meshmonitor.${var.public_domain}/api/auth/oidc/callback"]
 }
 
@@ -266,8 +255,6 @@ module "oauth2-paperless" {
   auth_groups        = [authentik_group.users.id]
   authorization_flow = resource.authentik_flow.provider-authorization-implicit-consent.uuid
   invalidation_flow  = resource.authentik_flow.provider-invalidation.uuid
-  client_id          = module.secret_paperless.fields["OIDC_CLIENT_ID"]
-  client_secret      = module.secret_paperless.fields["OIDC_CLIENT_SECRET"]
   redirect_uris      = ["https://documents.${var.private_domain}/accounts/oidc/authentik/login/callback/"]
 }
 
@@ -282,8 +269,6 @@ module "oauth2-toolhive" {
   auth_groups        = [authentik_group.infrastructure.id]
   authorization_flow = resource.authentik_flow.provider-authorization-implicit-consent.uuid
   invalidation_flow  = resource.authentik_flow.provider-invalidation.uuid
-  client_id          = module.secret_toolhive.fields["OIDC_CLIENT_ID"]
-  client_secret      = module.secret_toolhive.fields["OIDC_CLIENT_SECRET"]
   redirect_uris      = ["https://mcp.${var.public_domain}/oauth/callback"]
 }
 
@@ -314,8 +299,6 @@ module "oauth2-vaultwarden" {
   auth_groups           = [authentik_group.users.id]
   authorization_flow    = resource.authentik_flow.provider-authorization-implicit-consent.uuid
   invalidation_flow     = resource.authentik_flow.provider-invalidation.uuid
-  client_id             = module.secret_vaultwarden.fields["OIDC_CLIENT_ID"]
-  client_secret         = module.secret_vaultwarden.fields["OIDC_CLIENT_SECRET"]
   redirect_uris         = ["https://passwords.${var.public_domain}/identity/connect/oidc-signin"]
   access_token_validity = "hours=1"
 }
@@ -346,8 +329,7 @@ module "oauth2-openbao" {
   auth_groups        = [authentik_group.infrastructure.id]
   authorization_flow = resource.authentik_flow.provider-authorization-implicit-consent.uuid
   invalidation_flow  = resource.authentik_flow.provider-invalidation.uuid
-  client_id          = module.secret_openbao.fields["OIDC_CLIENT_ID"]
-  client_secret      = module.secret_openbao.fields["OIDC_CLIENT_SECRET"]
+
   redirect_uris = [
     "http://localhost:8250/oidc/callback",
     "https://openbao.ishioni.casa/ui/vault/auth/Authentik/oidc/callback",
@@ -368,11 +350,11 @@ module "oauth2-opencloud" {
   invalidation_flow  = resource.authentik_flow.provider-invalidation.uuid
   client_id          = "opencloud"
   redirect_uris = [
-    { matching_mode = "strict", url = "https://opencloud.${var.public_domain}"},
-    { matching_mode = "strict", url = "https://opencloud.${var.public_domain}/oidc-callback.html"},
-    { matching_mode = "strict", url = "https://opencloud.${var.public_domain}/oidc-silent-redirect.html"},
-    { matching_mode = "strict", url = "oc://android.opencloud.eu"},
-    { matching_mode = "strict", url = "oc://ios.opencloud.eu"},
+    { matching_mode = "strict", url = "https://opencloud.${var.public_domain}" },
+    { matching_mode = "strict", url = "https://opencloud.${var.public_domain}/oidc-callback.html" },
+    { matching_mode = "strict", url = "https://opencloud.${var.public_domain}/oidc-silent-redirect.html" },
+    { matching_mode = "strict", url = "oc://android.opencloud.eu" },
+    { matching_mode = "strict", url = "oc://ios.opencloud.eu" },
     { matching_mode = "regex", url = "http://127.0.0.1(:.*)?" },
     { matching_mode = "regex", url = "http://localhost(:.*)?" }
   ]
