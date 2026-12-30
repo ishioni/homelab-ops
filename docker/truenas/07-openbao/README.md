@@ -70,8 +70,8 @@ end-to-end canary.
 
 Verify `kubectl get clustersecretstore openbao` reports `Ready=True`. Populate
 and verify a secret at `secret/` before switching its ExternalSecret to the
-`openbao` store; check that consumer is Ready and synced. Leave 1Password
-Connect, the `onepassword` store and `tofu-op-secret` in place during migration.
+`openbao` store; check that consumer is Ready and synced. 1Password Connect and
+the `onepassword` ClusterSecretStore are no longer deployed in the cluster.
 
 ## Static seal key rotation
 

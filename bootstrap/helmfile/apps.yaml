@@ -44,9 +44,6 @@ releases:
   - name: external-secrets
     namespace: security
     needs: ["kube-system/cilium"]
-
-  - name: onepassword
-    namespace: security
     hooks:
       # Wait for the chart-managed ExternalSecrets CRD before creating the store
       - command: kubectl
@@ -57,20 +54,19 @@ releases:
           - --timeout=2m
         events: [postsync]
         showlogs: true
-      # Apply ExternalSecret Resources
+      # Apply OpenBao trust and ClusterSecretStore resources
       - command: kubectl
         args:
           - apply
           - --server-side
           - --field-manager=kustomize-controller
-          - --filename=../../kubernetes/apps/{{ .Release.Namespace }}/{{ .Release.Name }}/app/clustersecretstore.yaml
+          - --kustomize=../../kubernetes/apps/security/openbao/app
         events: [postsync]
         showlogs: true
-    needs: ["security/external-secrets"]
 
   - name: cert-manager
     namespace: security
-    needs: ["security/onepassword"]
+    needs: ["security/external-secrets"]
 
   - name: flux-operator
     namespace: flux-system

@@ -12,7 +12,7 @@ nodes := `talosctl config info -o yaml | yq -e '.nodes | join (" ")'`
 
 [doc('Bootstrap Cluster')]
 [script]
-cluster: talos kube (kubeconfig "node") wait namespaces resources crds apps kubeconfig
+cluster: talos kube (kubeconfig "node") wait namespaces crds apps kubeconfig
 
 [private]
 [script]
@@ -70,14 +70,6 @@ namespaces:
             just log fatal "Failed to apply namespace" "stage" "$(basename "$0")" "namespace" "$(basename "$dir")";
         fi;
     done
-
-[private]
-[script]
-resources:
-    just log info "Running stage..." "stage" "$(basename "$0")"
-    if ! kustomize build "{{ bootstrap_dir }}/kustomize/personal" | just template - | kubectl apply --server-side --field-manager bootstrap --force-conflicts -f -; then
-        just log fatal "Failed to apply resources" "stage" "$(basename "$0")"
-    fi;
 
 [private]
 [script]

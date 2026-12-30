@@ -10,6 +10,5 @@ resources:
   - ./authentik/ks.yaml
   - ./cert-manager/ks.yaml
   - ./external-secrets/ks.yaml
-  - ./onepassword/ks.yaml
   - ./openbao/ks.yaml
   - ./vaultwarden/ks.yaml
