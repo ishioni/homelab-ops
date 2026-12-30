@@ -16,10 +16,6 @@ terraform {
       source  = "hashicorp/http"
       version = "3.6.3"
     }
-    onepassword = {
-      source  = "1Password/onepassword"
-      version = "3.5.0"
-    }
     vault = {
       source  = "hashicorp/vault"
       version = "5.14.0"
@@ -27,15 +23,14 @@ terraform {
   }
 }
 
-module "secret_cf" {
-  source = "./modules/1password-item"
-  vault  = "Homelab"
-  item   = "cloudflare"
+ephemeral "vault_kv_secret_v2" "cloudflare_global" {
+  mount = "secret"
+  name  = "talos/cloudflare/global"
 }
 
 provider "cloudflare" {
-  email   = module.secret_cf.fields.EMAIL
-  api_key = module.secret_cf.fields.GLOBAL_API_KEY
+  email   = ephemeral.vault_kv_secret_v2.cloudflare_global.data["EMAIL"]
+  api_key = ephemeral.vault_kv_secret_v2.cloudflare_global.data["GLOBAL_API_KEY"]
 }
 
 provider "vault" {

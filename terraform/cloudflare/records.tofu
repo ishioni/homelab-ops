@@ -34,22 +34,6 @@ resource "cloudflare_record" "minecraft" {
   zone_id = local.public_domain_zone
 }
 
-resource "cloudflare_record" "archie_ip" {
-  name    = "archie"
-  content = module.secret_cf.fields.ARCHIE_IP
-  ttl     = 60
-  type    = "A"
-  zone_id = local.public_domain_zone
-}
-
-resource "cloudflare_record" "archie_ip_wildcard" {
-  name    = "*.archie.${var.public_domain}"
-  content = "archie.${var.public_domain}"
-  ttl     = 60
-  type    = "CNAME"
-  zone_id = local.public_domain_zone
-}
-
 resource "cloudflare_record" "mail-1" {
   name    = "mail"
   content = "66.111.4.148"
