@@ -41,6 +41,12 @@ variable "client_id" {
   default = null
 }
 
+variable "generate_credentials" {
+  type        = bool
+  default     = true
+  description = "Generate a client ID and secret, persist them to OpenBao, and configure the provider with them. Disable to read existing credentials from OpenBao instead."
+}
+
 variable "slug" {
   type    = string
   default = null
@@ -109,8 +115,14 @@ variable "logout_uri" {
 }
 
 locals {
-  client_id     = var.client_id != null ? var.client_id : data.vault_kv_secret_v2.oidc[0].data["OIDC_CLIENT_ID"]
-  client_secret = var.client_type == "confidential" ? data.vault_kv_secret_v2.oidc[0].data["OIDC_CLIENT_SECRET"] : null
+  generate_credentials = var.generate_credentials && var.client_id == null && var.client_type == "confidential"
+  existing_credentials = var.client_type == "confidential" && !local.generate_credentials
+  client_id = var.client_id != null ? var.client_id : (
+    local.generate_credentials ? random_password.client_id[0].result : data.vault_kv_secret_v2.oidc[0].data["OIDC_CLIENT_ID"]
+  )
+  client_secret = var.client_type == "confidential" ? (
+    local.generate_credentials ? random_password.client_secret[0].result : data.vault_kv_secret_v2.oidc[0].data["OIDC_CLIENT_SECRET"]
+  ) : null
 
   allowed_redirect_uris = [
     for uri in var.redirect_uris : (

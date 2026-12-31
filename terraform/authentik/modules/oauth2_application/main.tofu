@@ -3,14 +3,46 @@ terraform {
     authentik = {
       source = "goauthentik/authentik"
     }
+    random = {
+      source = "hashicorp/random"
+    }
     vault = {
       source = "hashicorp/vault"
     }
   }
 }
 
+resource "random_password" "client_id" {
+  count   = local.generate_credentials ? 1 : 0
+  length  = 32
+  special = false
+  keepers = {
+    name = var.name
+  }
+}
+
+resource "random_password" "client_secret" {
+  count   = local.generate_credentials ? 1 : 0
+  length  = 64
+  special = false
+  keepers = {
+    name = var.name
+  }
+}
+
+resource "vault_kv_secret_v2" "oidc" {
+  count               = local.generate_credentials ? 1 : 0
+  mount               = "secret"
+  name                = "talos/${lower(var.name)}/oidc"
+  delete_all_versions = true
+  data_json = jsonencode({
+    OIDC_CLIENT_ID     = random_password.client_id[0].result
+    OIDC_CLIENT_SECRET = random_password.client_secret[0].result
+  })
+}
+
 data "vault_kv_secret_v2" "oidc" {
-  count = var.client_type == "confidential" ? 1 : 0
+  count = local.existing_credentials ? 1 : 0
   mount = "secret"
   name  = "talos/${lower(var.name)}/oidc"
 }
@@ -53,6 +85,7 @@ resource "authentik_provider_oauth2" "oauth2-application" {
   allowed_redirect_uris      = local.allowed_redirect_uris
   logout_method              = var.logout_method
   logout_uri                 = var.logout_uri
+  depends_on                 = [vault_kv_secret_v2.oidc]
 }
 
 resource "authentik_application" "oauth2-application" {
