@@ -27,7 +27,7 @@ spec:
         secretKeyRef:
           key: S3_SECRET_KEY
           name: dragonfly-secret
-  image: ghcr.io/dragonflydb/dragonfly:v2.2.1
+  image: ghcr.io/dragonflydb/dragonfly:v2.2.3
   labels:
     dragonflydb.io/cluster: dragonfly
   replicas: 3
