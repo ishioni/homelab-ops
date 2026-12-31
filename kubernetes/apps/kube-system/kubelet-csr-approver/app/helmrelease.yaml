@@ -10,7 +10,7 @@ spec:
     spec:
       url: oci://ghcr.io/postfinance/charts/kubelet-csr-approver
       ref:
-        tag: 1.2.16
+        tag: 1.3.0
       interval: 1h
   interval: 30m
   values:
