@@ -115,10 +115,11 @@ variable "logout_uri" {
 }
 
 locals {
-  generate_credentials = var.generate_credentials && var.client_id == null && var.client_type == "confidential"
+  generate_credentials = var.generate_credentials && var.client_type == "confidential"
+  generate_client_id   = local.generate_credentials && var.client_id == null
   existing_credentials = var.client_type == "confidential" && !local.generate_credentials
   client_id = var.client_id != null ? var.client_id : (
-    local.generate_credentials ? random_password.client_id[0].result : data.vault_kv_secret_v2.oidc[0].data["OIDC_CLIENT_ID"]
+    local.generate_client_id ? random_password.client_id[0].result : data.vault_kv_secret_v2.oidc[0].data["OIDC_CLIENT_ID"]
   )
   client_secret = var.client_type == "confidential" ? (
     local.generate_credentials ? random_password.client_secret[0].result : data.vault_kv_secret_v2.oidc[0].data["OIDC_CLIENT_SECRET"]

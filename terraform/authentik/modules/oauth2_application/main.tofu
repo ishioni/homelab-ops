@@ -13,7 +13,7 @@ terraform {
 }
 
 resource "random_password" "client_id" {
-  count   = local.generate_credentials ? 1 : 0
+  count   = local.generate_client_id ? 1 : 0
   length  = 32
   special = false
   keepers = {
@@ -36,7 +36,7 @@ resource "vault_kv_secret_v2" "oidc" {
   name                = "talos/${lower(var.name)}/oidc"
   delete_all_versions = true
   data_json = jsonencode({
-    OIDC_CLIENT_ID     = random_password.client_id[0].result
+    OIDC_CLIENT_ID     = local.client_id
     OIDC_CLIENT_SECRET = random_password.client_secret[0].result
   })
 }
