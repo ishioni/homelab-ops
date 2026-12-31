@@ -258,9 +258,11 @@ module "oauth2-paperless" {
   redirect_uris      = ["https://documents.${var.private_domain}/accounts/oidc/authentik/login/callback/"]
 }
 
+# VirtualMCPServer takes a literal clientId; keep the historical value.
 module "oauth2-toolhive" {
   source             = "./modules/oauth2_application"
   name               = "Toolhive"
+  client_id          = "toolhive"
   icon_url           = "https://raw.githubusercontent.com/stacklok/toolhive/refs/heads/main/docs/images/stacklok-favicon.svg"
   launch_url         = "https://mcp.${var.public_domain}"
   description        = "MCPs for Clankers"
