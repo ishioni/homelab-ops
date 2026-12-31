@@ -319,16 +319,18 @@ module "oauth2-vaultwarden" {
 #   redirect_uris      = ["https://ai.${var.public_domain}/oauth/oidc/callback"]
 # }
 
+# OpenBao's client is bootstrapped from 1Password via .doco-cd.yaml; Terraform must not overwrite it.
 module "oauth2-openbao" {
-  source             = "./modules/oauth2_application"
-  name               = "OpenBao"
-  launch_url         = "https://openbao.ishioni.casa"
-  description        = "Secrets management"
-  newtab             = true
-  group              = "Infrastructure"
-  auth_groups        = [authentik_group.infrastructure.id]
-  authorization_flow = resource.authentik_flow.provider-authorization-implicit-consent.uuid
-  invalidation_flow  = resource.authentik_flow.provider-invalidation.uuid
+  source               = "./modules/oauth2_application"
+  name                 = "OpenBao"
+  launch_url           = "https://openbao.ishioni.casa"
+  description          = "Secrets management"
+  newtab               = true
+  group                = "Infrastructure"
+  auth_groups          = [authentik_group.infrastructure.id]
+  authorization_flow   = resource.authentik_flow.provider-authorization-implicit-consent.uuid
+  invalidation_flow    = resource.authentik_flow.provider-invalidation.uuid
+  generate_credentials = false
 
   redirect_uris = [
     "http://localhost:8250/oidc/callback",
